@@ -25,7 +25,7 @@
  */
 
 // ------------------------------------------------------------
-// IMPORTS
+// Imports
 // ------------------------------------------------------------
 
 import {
@@ -36,7 +36,7 @@ import {
 } from "../config-utils.js";
 
 // ------------------------------------------------------------
-// CONSTANTS
+// Constants
 // ------------------------------------------------------------
 
 const SUPPORTED_SCHEMA_KEYWORDS = new Set([
@@ -81,7 +81,7 @@ const SUPPORTED_SCHEMA_FORMATS = new Set([
 ]);
 
 // ------------------------------------------------------------
-// ERROR HANDLING
+// Private Functions
 // ------------------------------------------------------------
 
 function schemaError(path, message) {
@@ -89,10 +89,6 @@ function schemaError(path, message) {
         `Configuration schema error at "${path}": ${message}`
     );
 }
-
-// ------------------------------------------------------------
-// SCHEMA REFERENCE RESOLUTION
-// ------------------------------------------------------------
 
 function resolveSchemaReference(rootSchema, reference) {
     if (
@@ -123,10 +119,6 @@ function resolveSchemaReference(rootSchema, reference) {
         return current[key];
     }, rootSchema);
 }
-
-// ------------------------------------------------------------
-// VALUE TYPE VALIDATION
-// ------------------------------------------------------------
 
 function matchesType(value, type) {
     switch (type) {
@@ -179,10 +171,6 @@ function matchesFormat(value, format) {
     }
 }
 
-// ------------------------------------------------------------
-// VALUE COMPARISON
-// ------------------------------------------------------------
-
 function valuesEqual(valueA, valueB) {
     if (Object.is(valueA, valueB)) {
         return true;
@@ -230,10 +218,6 @@ function valuesEqual(valueA, valueB) {
             valuesEqual(valueA[key], valueB[key])
     );
 }
-
-// ------------------------------------------------------------
-// SCHEMA DEFINITION VALIDATION
-// ------------------------------------------------------------
 
 function validateSchemaDefinition(
     schema,
@@ -555,10 +539,6 @@ function validateSchemaDefinition(
     }
 }
 
-// ------------------------------------------------------------
-// SCHEMA REFERENCE VALIDATION
-// ------------------------------------------------------------
-
 function validateSchemaReferences(
     schema,
     rootSchema,
@@ -650,10 +630,6 @@ function validateSchemaReferences(
         });
     }
 }
-
-// ------------------------------------------------------------
-// CONFIGURATION VALUE VALIDATION
-// ------------------------------------------------------------
 
 function validateSchemaValue(
     value,
@@ -927,7 +903,7 @@ function validateSchemaValue(
 }
 
 // ------------------------------------------------------------
-// PUBLIC API
+// Public Functions
 // ------------------------------------------------------------
 
 /**
@@ -965,3 +941,9 @@ export function validateSchema(config, schema) {
 
     return true;
 }
+
+// ------------------------------------------------------------
+// Module Exports
+// ------------------------------------------------------------
+
+export default validateSchema;
