@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/appkit-validator.js
  * Description: Validates Reown AppKit configuration.
  *
