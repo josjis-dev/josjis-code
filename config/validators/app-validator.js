@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/app-validator.js
  * Description: Validates application configuration settings.
  *
