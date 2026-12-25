@@ -1,7 +1,6 @@
-
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/token-validator.js
  * Description: Validates token metadata and contract consistency.
  *
