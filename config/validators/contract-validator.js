@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/contract-validator.js
  * Description: Validates smart contract configuration.
  *
