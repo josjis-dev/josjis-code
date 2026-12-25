@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/config-schema.js
  * Description: Defines the JSON schema for centralized application configuration.
  *
@@ -21,28 +21,28 @@
  *
  * Architecture:
  * - ES Module
- * - Modular design
- * - Central configuration system
+ * - Modular schema definitions
+ * - Central configuration validation
  * ============================================================
  */
 
 // ------------------------------------------------------------
-// Imports
+// IMPORTS
 // ------------------------------------------------------------
 
 import { deepFreeze } from "./config-utils.js";
 
 // ------------------------------------------------------------
-// Constants
+// CONSTANTS
 // ------------------------------------------------------------
 
 export const CONFIG_SCHEMA_VERSION = 1;
 
 const VERSION_PATTERN =
-    "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$";
+    "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)$";
 
 // ------------------------------------------------------------
-// Private Functions
+// PRIVATE FUNCTIONS
 // ------------------------------------------------------------
 
 function objectSchema(required, properties) {
@@ -94,7 +94,7 @@ function nullableContractAddressSchema() {
 }
 
 // ------------------------------------------------------------
-// Public Constants
+// PUBLIC CONSTANTS
 // ------------------------------------------------------------
 
 export const CONFIG_SCHEMA = deepFreeze({
@@ -499,7 +499,7 @@ export const CONFIG_SCHEMA = deepFreeze({
 });
 
 // ------------------------------------------------------------
-// Module Exports
+// MODULE EXPORTS
 // ------------------------------------------------------------
 
 export default CONFIG_SCHEMA;
