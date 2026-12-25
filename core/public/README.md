@@ -1,37 +1,36 @@
 # Core Public Entry Points
 
-The `public/` directory is intended to expose selective entry points for shared Core services.
+The `public/` directory exposes selective ES module entry points for applications consuming shared Core services.
 
-## Planned Entry Points
+## Entry Points
 
-| File | Intended export area |
-|---|---|
-| `appkit.js` | Wallet connection integration. |
-| `data.js` | Shared blockchain data access. |
-| `error.js` | Error handling and monitoring. |
-| `registry.js` | Network, token, contract, and protocol registries. |
-| `rpc.js` | RPC provider management. |
-| `token.js` | Token metadata and balance operations. |
-| `transaction.js` | Transaction services. |
-| `wallet.js` | Wallet and account services. |
+| File | Namespace | Implementation |
+|---|---|---|
+| `appkit.js` | `AppKit` | `../appkit-manager.js` |
+| `data.js` | `Data` | `../data-manager.js` |
+| `error.js` | `Error` | `../error-manager.js` |
+| `registry.js` | `Registry` | `../contract-registry.js` |
+| `rpc.js` | `RPC` | `../rpc-manager.js` |
+| `token.js` | `Token` | `../token-manager.js` |
+| `transaction.js` | `Transaction` | `../transaction-manager.js` |
+| `wallet.js` | `Wallet` | `../wallet-manager.js` |
 
-## Implementation Status
+## Usage
 
-All JavaScript files currently listed here are empty placeholders. No export names or runtime behavior are guaranteed yet. Verify each file's implementation before using an import.
-
-## Public API Guidelines
-
-- Export only APIs intended for application consumers.
-- Keep internal helpers out of public entry points.
-- Import only the dependencies required by the selected service.
-- Avoid circular imports and unnecessary aggregate imports.
-- Keep exports stable and document breaking changes.
-- Add or update tests for every public API change.
-
-Example import syntax after the corresponding export has been implemented:
+Import only the namespaces required by the application.
 
 ```javascript
-import { Registry } from "./registry.js";
+import { Registry } from "https://code.josjis.dev/core/public/registry.js";
+import { RPC } from "https://code.josjis.dev/core/public/rpc.js";
 ```
 
-The example is illustrative; confirm the actual named export before integrating it.
+The URL examples assume that the repository has been deployed and the files are publicly accessible.
+
+## Guidelines
+
+- Keep application-facing exports stable.
+- Export only the corresponding Core namespace.
+- Avoid unnecessary aggregate imports.
+- Do not add application-specific business logic.
+- Verify module loading and transitive dependencies before release.
+- Update this document whenever public exports change.
