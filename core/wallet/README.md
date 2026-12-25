@@ -1,22 +1,12 @@
 # Core Wallet
 
-The `wallet/` directory is reserved for focused wallet and account services.
+Wallet operations are implemented in the parent modules `../wallet-manager.js` and `../appkit-manager.js`. This directory is reserved for future focused wallet components when a separate module is justified.
 
-## Intended Responsibilities
+## Current Implementation
 
-Wallet services may provide:
+The shared wallet layer coordinates the AppKit connection, account and chain state, session lifecycle, and wallet event handling.
 
-- Wallet connection state.
-- Active account retrieval.
-- Account and chain change handling.
-- Wallet disconnection and session lifecycle.
-- Coordination with the shared wallet connection layer.
-
-## Current Status
-
-No implementation files are currently present in this directory. The wallet manager placeholder is located at `../wallet-manager.js`. Do not assume this directory exposes importable modules until implementations are added.
-
-## Development Guidelines
+## Guidelines
 
 - Reuse the shared wallet connection integration.
 - Avoid creating duplicate wallet connection instances.

@@ -1,31 +1,27 @@
 # Core Registry
 
-The `registry/` directory is intended to centralize metadata and registration logic for supported blockchain networks, tokens, contracts, protocols, and ABIs.
+The `registry/` directory contains shared metadata and registration services for supported networks, tokens, contracts, protocols, ABIs, and block explorers.
 
-## Planned Modules
+## Modules
 
-| File | Intended responsibility |
+| File | Responsibility |
 |---|---|
-| `abi-registry.js` | Register and retrieve ABI definitions. |
-| `explorer.js` | Build or resolve supported block explorer references. |
-| `network-registry.js` | Register and retrieve network metadata. |
-| `protocol-registry.js` | Register supported protocol metadata. |
-| `smart-contract-registry.js` | Register and retrieve smart contract metadata. |
-| `token-registry.js` | Register and retrieve token metadata. |
-| `validators.js` | Validate registry inputs and records. |
+| `abi-registry.js` | Stores and exposes ABI definitions. |
+| `explorer.js` | Resolves supported block explorer references. |
+| `network-registry.js` | Exposes configured network metadata. |
+| `protocol-registry.js` | Stores and exposes supported protocol metadata. |
+| `smart-contract-registry.js` | Exposes configured smart contract metadata. |
+| `token-registry.js` | Exposes configured token metadata. |
+| `validators.js` | Validates registry inputs and records. |
 
-## Implementation Status
+The public facade is `../contract-registry.js`.
 
-The JavaScript files currently listed in this directory are empty placeholders. The table documents intended responsibilities only; it does not describe implemented exports or runtime behavior.
+## Guidelines
 
-## Registry Guidelines
-
-- Keep shared metadata in one authoritative location.
-- Read configurable values from the central configuration system.
-- Do not add hidden fallback contract addresses or RPC endpoints.
-- Keep ABI definitions in JavaScript modules, not JSON configuration.
-- Validate addresses, chain identifiers, and metadata before registration.
-- Reject duplicate or conflicting records unless replacement behavior is explicitly designed.
-- Document public lookup methods and their return shapes.
-
-Update this README when registry modules are implemented or their responsibilities change.
+- Keep shared network and contract metadata centralized.
+- Read configurable values through the central configuration system.
+- Do not introduce hidden fallback contract addresses or RPC endpoints.
+- Keep ABI definitions in JavaScript modules.
+- Validate addresses, chain identifiers, and metadata before use.
+- Reject conflicting records unless replacement behavior is explicitly defined.
+- Document changes to public lookup methods and return shapes.
