@@ -1,22 +1,12 @@
 # Core Data
 
-The `data/` directory is intended for shared blockchain data retrieval and read-only data services.
+Shared data operations are implemented in the parent module, `../data-manager.js`. This directory is reserved for future focused data components when a separate module is justified.
 
-## Intended Responsibilities
+## Current Implementation
 
-Data modules may provide:
+The shared data manager coordinates reusable blockchain data retrieval, balance-related data, and cache behavior for consuming applications.
 
-- Read-only contract queries.
-- Shared blockchain data access.
-- Normalized results for application consumers.
-- Cache and refresh coordination where appropriate.
-- Validation of network and contract context.
-
-## Current Status
-
-No implementation files are currently present in this directory. The data manager placeholder is located at `../data-manager.js`. Do not assume this directory exposes importable modules until implementations are added.
-
-## Development Guidelines
+## Guidelines
 
 - Keep read-only data retrieval separate from transaction execution.
 - Reuse shared RPC and registry services.
