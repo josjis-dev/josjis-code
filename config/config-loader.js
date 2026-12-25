@@ -1,6 +1,7 @@
 
-/*
- * Project: josjis
+/**
+ * ============================================================
+ * Project: josjis-code
  * File: config/config-loader.js
  * Description: Loads, validates, caches, and exposes the central application configuration.
  *
@@ -30,6 +31,7 @@
  * - Remote configuration is the primary source.
  * - Validated local cache provides fallback support.
  * - Active configuration is deeply frozen.
+ * ============================================================
  */
 
 // ------------------------------------------------------------
