@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="josjis-code is the shared technology infrastructure powering the JosJis ecosystem.">
+  <meta name="author" content="JosJis">
+  <title>josjis-code | JosJis Developer Infrastructure</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --surface: #101827;
+      --surface-light: #152238;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #61e6b1;
+      --accent-dark: #19b981;
+      --blue: #78a9ff;
+      --container: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(37, 99, 235, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .container {
+      width: min(var(--container), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .mono {
+      font-family: "DM Mono", monospace;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 13, 24, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.7px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #36a5e8);
+      color: #07131a;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .brand span:last-child {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-github {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+    }
+
+    .nav-github:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero {
+      position: relative;
+      padding: 110px 0 95px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 13px;
+      border: 1px solid rgba(97, 230, 177, 0.22);
+      border-radius: 30px;
+      background: rgba(97, 230, 177, 0.06);
+      color: var(--accent);
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .hero h1 {
+      max-width: 850px;
+      margin: 27px auto 20px;
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.08;
+      letter-spacing: -4px;
+      font-weight: 800;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--accent), #7eb8ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-description {
+      max-width: 660px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 34px;
+    }
+
+    .button {
+      min-height: 46px;
+      padding: 12px 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .button-primary {
+      background: var(--accent);
+      color: #07131a;
+    }
+
+    .button-primary:hover {
+      background: #83f3c7;
+      transform: translateY(-2px);
+    }
+
+    .button-secondary {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text);
+    }
+
+    .button-secondary:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    .hero-domain {
+      margin-top: 38px;
+      color: #64748b;
+      font-family: "DM Mono", monospace;
+      font-size: 12px;
+    }
+
+    .section {
+      padding: 78px 0;
+    }
+
+    .section-header {
+      max-width: 650px;
+      margin-bottom: 35px;
+    }
+
+    .section-label {
+      margin-bottom: 12px;
+      color: var(--accent);
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: clamp(27px, 4vw, 39px);
+      line-height: 1.2;
+      letter-spacing: -1.5px;
+    }
+
+    .section-description {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 17px;
+    }
+
+    .feature-card {
+      padding: 25px;
+      min-height: 190px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(21, 34, 56, 0.75), rgba(16, 24, 39, 0.65));
+      transition: 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(97, 230, 177, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 11px;
+      background: rgba(97, 230, 177, 0.09);
+      color: var(--accent);
+      font-size: 19px;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .architecture {
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(16, 24, 39, 0.8);
+    }
+
+    .architecture-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .architecture-top h3 {
+      font-size: 16px;
+    }
+
+    .architecture-top span {
+      color: var(--muted);
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+    }
+
+    .code-tree {
+      padding: 22px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #080f1c;
+      color: #b8c7dc;
+      font-family: "DM Mono", monospace;
+      font-size: 12px;
+      line-height: 2;
+      white-space: pre;
+    }
+
+    .tree-highlight {
+      color: var(--accent);
+    }
+
+    .tree-muted {
+      color: #64748b;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+    }
+
+    .module-card {
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .module-card h3 {
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-family: "DM Mono", monospace;
+      font-size: 13px;
+    }
+
+    .module-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .ecosystem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .ecosystem-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      transition: 0.2s ease;
+    }
+
+    .ecosystem-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .ecosystem-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--surface-light);
+      color: var(--accent);
+      font-size: 17px;
+    }
+
+    .ecosystem-card h3 {
+      font-size: 13px;
+    }
+
+    .ecosystem-card p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .principle {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .check {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .principle h3 {
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .principle p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .cta {
+      padding: 48px 25px;
+      border: 1px solid rgba(97, 230, 177, 0.2);
+      border-radius: 17px;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(97, 230, 177, 0.11), transparent 65%),
+        var(--surface);
+      text-align: center;
+    }
+
+    .cta h2 {
+      font-size: clamp(25px, 4vw, 36px);
+      letter-spacing: -1px;
+    }
+
+    .cta p {
+      max-width: 530px;
+      margin: 13px auto 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 75px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      min-height: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 850px) {
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .module-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .ecosystem-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: min(100% - 30px, var(--container));
+      }
+
+      .nav-inner {
+        min-height: 64px;
+      }
+
+      .nav-links a:not(.nav-github) {
+        display: none;
+      }
+
+      .hero {
+        padding: 85px 0 70px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2.5px;
+      }
+
+      .hero-description {
+        font-size: 14px;
+      }
+
+      .section {
+        padding: 58px 0;
+      }
+
+      .feature-grid,
+      .ecosystem-grid,
+      .principles {
+        grid-template-columns: 1fr;
+      }
+
+      .module-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .feature-card {
+        min-height: auto;
+      }
+
+      .architecture {
+        padding: 17px;
+      }
+
+      .code-tree {
+        padding: 15px;
+        font-size: 10px;
+      }
+
+      .footer-inner {
+        padding: 24px 0;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="josjis-code home">
+        <span class="brand-mark">J</span>
+        <span>josjis<span>-code</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#infrastructure">Infrastructure</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a class="nav-github" href="https://github.com/josjis-dev/josjis-code" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          SHARED TECHNOLOGY INFRASTRUCTURE
+        </div>
+
+        <h1>
+          One foundation.<br>
+          <span class="gradient-text">Many possibilities.</span>
+        </h1>
+
+        <p class="hero-description">
+          josjis-code is the shared technology infrastructure
+          powering the JosJis ecosystem. A central foundation
+          for reusable modules, Web3 tools, configuration,
+          and developer resources.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button-primary"
+             href="https://github.com/josjis-dev/josjis-code"
+             target="_blank"
+             rel="noopener noreferrer">
+            Explore Repository ↗
+          </a>
+
+          <a class="button button-secondary" href="#architecture">
+            Explore Architecture
+          </a>
+        </div>
+
+        <div class="hero-domain">
+          code.josjis.dev
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="infrastructure">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">01 / Infrastructure</div>
+          <h2 class="section-title">Built to power the ecosystem.</h2>
+          <p class="section-description">
+            A centralized foundation designed to keep JosJis applications
+            consistent, maintainable, and easier to expand.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">⌘</div>
+            <h3>Shared Core</h3>
+            <p>
+              Reusable Web3 modules for wallet connectivity,
+              token operations, RPC management, and blockchain data.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⚙</div>
+            <h3>Central Configuration</h3>
+            <p>
+              Structured application settings, validation,
+              and configuration utilities for consistent integrations.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">◈</div>
+            <h3>Reusable Components</h3>
+            <p>
+              Shared interface components and styles
+              that help maintain a consistent experience.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⌘</div>
+            <h3>Developer Tools</h3>
+            <p>
+              Utilities, diagnostics, and resources
+              for developing and maintaining JosJis applications.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">↗</div>
+            <h3>Modular Integration</h3>
+            <p>
+              Independent modules designed to be integrated
+              by different applications when needed.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⬡</div>
+            <h3>Scalable Architecture</h3>
+            <p>
+              A foundation designed to evolve as the JosJis
+              ecosystem and its technical requirements grow.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">02 / Architecture</div>
+          <h2 class="section-title">One shared foundation.</h2>
+          <p class="section-description">
+            Shared infrastructure is maintained separately
+            from individual application repositories.
+          </p>
+        </div>
+
+        <div class="architecture">
+          <div class="architecture-top">
+            <h3>JosJis ecosystem structure</h3>
+            <span>PLANNED ARCHITECTURE</span>
+          </div>
+
+          <div class="code-tree"><span class="tree-highlight">josjis-code/</span>
+├── config/
+│   ├── app-config.json
+│   ├── version.json
+│   ├── config-loader.js
+│   ├── config-validator.js
+│   └── config-schema.js
+│
+├── core/
+│   ├── public/
+│   │   ├── registry.js
+│   │   ├── rpc.js
+│   │   ├── wallet.js
+│   │   ├── token.js
+│   │   ├── data.js
+│   │   ├── transaction.js
+│   │   └── error.js
+│   └── index.js
+│
+├── components/
+├── css/
+├── sdk/
+├── tools/
+├── docs/
+│
+├── README.md
+└── CNAME</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">03 / Core Modules</div>
+          <h2 class="section-title">Modular by design.</h2>
+          <p class="section-description">
+            Each module has a focused responsibility
+            and can be integrated independently.
+          </p>
+        </div>
+
+        <div class="module-grid">
+          <article class="module-card">
+            <h3>Registry</h3>
+            <p>Contract registration, metadata, and validation.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>RPC</h3>
+            <p>Blockchain RPC connections and provider management.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Wallet</h3>
+            <p>Wallet connection and account management.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Token</h3>
+            <p>Token balances and token-related operations.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Data</h3>
+            <p>Blockchain data retrieval and caching utilities.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Transaction</h3>
+            <p>Transaction preparation and execution utilities.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Error</h3>
+            <p>Error classification, normalization, and monitoring.</p>
+          </article>
+
+          <article class="module-card">
+            <h3>Config</h3>
+            <p>Central configuration loading and validation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ecosystem">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">04 / Ecosystem</div>
+          <h2 class="section-title">Powering JosJis applications.</h2>
+          <p class="section-description">
+            Independent products connected through
+            a shared technology foundation.
+          </p>
+        </div>
+
+        <div class="ecosystem-grid">
+          <a class="ecosystem-card" href="https://josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">J</div>
+            <div>
+              <h3>josjis</h3>
+              <p>josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://app.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">▦</div>
+            <div>
+              <h3>josjis-app</h3>
+              <p>app.josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://staking.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">◈</div>
+            <div>
+              <h3>josjis-staking</h3>
+              <p>staking.josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://liquidity.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">⇄</div>
+            <div>
+              <h3>josjis-liquidity</h3>
+              <p>liquidity.josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://market.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">⌁</div>
+            <div>
+              <h3>josjis-market</h3>
+              <p>market.josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://wealth.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">◇</div>
+            <div>
+              <h3>josjis-wealth</h3>
+              <p>wealth.josjis.dev</p>
+            </div>
+          </a>
+
+          <a class="ecosystem-card" href="https://docs.josjis.dev/" target="_blank" rel="noopener noreferrer">
+            <div class="ecosystem-icon">▤</div>
+            <div>
+              <h3>josjis-docs</h3>
+              <p>docs.josjis.dev</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">05 / Principles</div>
+          <h2 class="section-title">Designed for long-term development.</h2>
+          <p class="section-description">
+            Engineering principles that guide the development
+            of shared JosJis infrastructure.
+          </p>
+        </div>
+
+        <div class="principles">
+          <article class="principle">
+            <span class="check">✓</span>
+            <div>
+              <h3>Modular Architecture</h3>
+              <p>Keep responsibilities separated and modules independently maintainable.</p>
+            </div>
+          </article>
+
+          <article class="principle">
+            <span class="check">✓</span>
+            <div>
+              <h3>Centralized Configuration</h3>
+              <p>Avoid unnecessary duplication of shared application settings.</p>
+            </div>
+          </article>
+
+          <article class="principle">
+            <span class="check">✓</span>
+            <div>
+              <h3>Security First</h3>
+              <p>Validate inputs, protect sensitive operations, and review dependencies.</p>
+            </div>
+          </article>
+
+          <article class="principle">
+            <span class="check">✓</span>
+            <div>
+              <h3>Controlled Development</h3>
+              <p>Use reviewed changes and versioned releases for shared modules.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta">
+          <div class="section-label">DEVELOPER RESOURCES</div>
+          <h2>Building the foundation of JosJis.</h2>
+          <p>
+            Explore the source repository, follow development,
+            and learn about the technology powering the ecosystem.
+          </p>
+
+          <a class="button button-primary"
+             href="https://github.com/josjis-dev/josjis-code"
+             target="_blank"
+             rel="noopener noreferrer">
+            Visit GitHub Repository ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        © <span id="year"></span> josjis-code. All rights reserved.
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://josjis.dev/" target="_blank" rel="noopener noreferrer">JosJis</a>
+        <a href="https://docs.josjis.dev/" target="_blank" rel="noopener noreferrer">Documentation</a>
+        <a href="https://github.com/josjis-dev/josjis-code" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
