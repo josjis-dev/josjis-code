@@ -1,27 +1,17 @@
 # Core RPC
 
-The `rpc/` directory is reserved for focused RPC provider modules.
+RPC provider management is implemented in the parent module, `../rpc-manager.js`. This directory is reserved for future focused RPC components when a separate module is justified.
 
-## Intended Responsibilities
+## Current Implementation
 
-RPC services may provide:
+The shared RPC manager provides configured read-only providers, endpoint selection, health checks, timeout handling, retries, and failover behavior.
 
-- Provider creation and lifecycle management.
-- Selection of configured endpoints.
-- Network and chain consistency checks.
-- Connection health checks and recovery behavior.
-- Request coordination and provider error handling.
+## Guidelines
 
-## Current Status
-
-No implementation files are currently present in this directory. The RPC manager placeholder is located at `../rpc-manager.js`. Do not assume this directory exposes importable modules until implementations are added.
-
-## Development Guidelines
-
-- Obtain shared endpoints and network metadata from central configuration.
+- Obtain endpoints and network metadata from central configuration.
 - Do not hardcode production RPC URLs.
-- Do not silently switch to an undocumented endpoint.
+- Do not silently switch to undocumented endpoints.
 - Validate the active chain before network-dependent operations.
 - Handle timeouts, provider errors, and unavailable endpoints explicitly.
-- Avoid creating multiple competing provider managers.
-- Document supported providers, public APIs, and failure behavior.
+- Avoid creating competing provider managers.
+- Add a focused module here only when it has a clear responsibility and documented public API.
