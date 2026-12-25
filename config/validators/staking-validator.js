@@ -1,7 +1,6 @@
-
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/staking-validator.js
  * Description: Validates staking configuration.
  *
