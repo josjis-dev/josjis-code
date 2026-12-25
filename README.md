@@ -1,192 +1,277 @@
-josjis-code
+# josjis-code
 
-Shared Technology Infrastructure for the JosJis Ecosystem
+Shared Technology Infrastructure for the JosJis Ecosystem.
 
-""Website" (https://img.shields.io/badge/Website-code.josjis.dev-61e6b1?style=flat-square)" (https://code.josjis.dev/)
-""Network" (https://img.shields.io/badge/Network-Polygon-8247e5?style=flat-square)" (https://polygon.technology/)
-""License" (https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=flat-square)" (#copyright-and-usage)
-
-josjis-code is the central technology infrastructure powering the JosJis ecosystem.
-
-It provides shared Web3 modules, configuration systems, reusable components, developer tools, and technical resources designed to support multiple JosJis applications through a consistent and maintainable architecture.
-
-🌐 Official Website: https://code.josjis.dev/
+[Website](https://code.josjis.dev/) · [Main Website](https://josjis.dev/) · [Documentation](https://docs.josjis.dev/) · [GitHub](https://github.com/josjis-dev/josjis-code)
 
 ---
 
-Overview
+## Overview
 
-As the JosJis ecosystem grows, maintaining separate implementations of common functionality across multiple applications becomes increasingly complex.
+josjis-code is the shared technology infrastructure repository for the JosJis ecosystem.
 
-josjis-code addresses this by providing a centralized foundation for reusable technology.
+It provides a centralized foundation for reusable Web3 modules, configuration, interface components, stylesheets, developer tools, and technical documentation.
 
-Its objectives are to:
+Its main objectives are:
 
 - Centralize shared Web3 infrastructure.
 - Reduce duplicated code across applications.
 - Maintain consistent configuration and integration patterns.
 - Improve maintainability and development efficiency.
 - Support independent application development.
-- Establish a scalable technical foundation for future products.
+- Establish a reusable technical foundation for future products.
 
----
+## Repository Structure
 
-Architecture
-
-The JosJis ecosystem consists of independent applications connected through shared infrastructure.
-
+```text
 josjis-code/
 │
-├── config/
-│   ├── app-config.json
-│   ├── version.json
-│   ├── config-loader.js
-│   ├── config-validator.js
-│   └── config-schema.js
-│
-├── core/
-│   ├── public/
-│   │   ├── registry.js
-│   │   ├── rpc.js
-│   │   ├── wallet.js
-│   │   ├── token.js
-│   │   ├── data.js
-│   │   ├── transaction.js
-│   │   └── error.js
-│   │
-│   └── index.js
+├── assets/
+│   └── images/
 │
 ├── components/
-├── css/
-├── sdk/
-├── tools/
-├── docs/
+│   ├── README.md
+│   ├── components.js
+│   ├── footer.js
+│   └── header.js
 │
+├── config/
+│   ├── README.md
+│   ├── app-config.json
+│   ├── config-loader.js
+│   ├── config-schema.js
+│   ├── config-utils.js
+│   ├── config-validator.js
+│   └── validators/
+│
+├── core/
+│   ├── README.md
+│   ├── index.js
+│   ├── appkit-manager.js
+│   ├── contract-registry.js
+│   ├── data-manager.js
+│   ├── error-manager.js
+│   ├── rpc-manager.js
+│   ├── token-manager.js
+│   ├── transaction-manager.js
+│   ├── wallet-manager.js
+│   │
+│   ├── public/
+│   ├── registry/
+│   ├── error/
+│   ├── rpc/
+│   ├── token/
+│   ├── wallet/
+│   └── transaction/
+│
+├── css/
+│   ├── README.md
+│   ├── shared-layout.css
+│   └── style.css
+│
+├── docs/
+│   ├── README.md
+│   └── development/
+│       ├── README.md
+│       ├── coding-standards.md
+│       ├── css-template.md
+│       ├── html-template.md
+│       └── javascript-template.md
+│
+├── sdk/
+│   └── README.md
+│
+├── tools/
+│   ├── README.md
+│   └── diagnostics/
+│       └── system-diagnostic.js
+│
+├── CNAME
 ├── README.md
-└── CNAME
+└── index.html
+```
 
-This directory structure represents the intended architecture. Individual modules may be introduced as development progresses.
+This structure describes the repository organization. Refer to the actual files and their implementations before using any module.
 
----
+## Core Architecture
 
-Core Infrastructure
+The Core layer provides shared infrastructure for the JosJis ecosystem.
 
-The Core layer is designed around independent modules with clearly defined responsibilities.
+| Module | Responsibility |
+|---|---|
+| AppKit | Wallet connection lifecycle |
+| RPC | Blockchain provider management |
+| Registry | Network, token, contract, and protocol registration |
+| Wallet | Wallet and account management |
+| Token | Token information and balance operations |
+| Data | Shared blockchain data retrieval |
+| Transaction | Transaction preparation and execution |
+| Error | Error classification, normalization, and monitoring |
 
-Module| Responsibility
-Registry| Contract registration and validation
-RPC| Blockchain provider and RPC management
-Wallet| Wallet connectivity and account management
-Token| Token balances and token operations
-Data| Blockchain data retrieval and caching
-Transaction| Transaction preparation and execution
-Error| Error classification and normalization
+Core modules should remain modular and focused on their respective responsibilities.
 
-Applications should import only the modules they require whenever possible.
+Applications should import only the services they require.
 
----
+### Public Entry Points
 
-Central Configuration
+The `core/public/` directory provides selective entry points for shared Core functionality.
 
-The configuration system is intended to provide a consistent source of shared application settings.
+The aggregate entry point is:
 
-Planned responsibilities include:
+`core/index.js`
+
+Use documented exports and verify the actual implementation before integrating a module.
+
+## Central Configuration
+
+The `config/` directory provides the shared configuration system.
+
+Its responsibilities include:
 
 - Application configuration.
-- Network and chain information.
+- Network and chain settings.
 - Contract metadata.
-- Version management.
+- Token metadata.
+- Dependency settings.
 - Configuration validation.
-- Shared utility functions.
+- Configuration utilities.
 
-Configuration values should not be unnecessarily duplicated across application repositories.
+Shared configuration should not be unnecessarily duplicated across application repositories.
 
-Sensitive credentials and private keys must never be stored in public configuration files.
+Private keys, seed phrases, passwords, and other secrets must never be stored in public configuration files.
 
----
+ABI definitions belong in JavaScript modules rather than JSON configuration.
 
-Application Integration
+## Shared Components and Styles
 
-JosJis applications are designed to consume shared modules from the central infrastructure.
+The `components/` directory contains reusable interface components.
 
-Example integration:
+The `css/` directory contains shared stylesheets.
 
+The `assets/images/` directory contains shared image resources.
+
+Shared components and styles should be reused when their implementations support the target application.
+
+Application-specific presentation and business logic should remain in their respective application repositories unless they are suitable for wider reuse.
+
+## Developer Tools
+
+The `tools/` directory contains development utilities and diagnostic resources.
+
+The `tools/diagnostics/` directory is intended for system and integration diagnostics.
+
+Diagnostic results must reflect tests that have actually been executed.
+
+## SDK
+
+The `sdk/` directory is reserved for shared SDK resources and integration interfaces.
+
+Only documented and implemented APIs should be treated as available for external applications.
+
+## Application Integration
+
+JosJis applications can consume shared infrastructure from this repository.
+
+Example of a selective module import:
+
+```javascript
 import { Registry } from
   "https://code.josjis.dev/core/public/registry.js";
+```
 
-The actual module URL and exported API must match the published implementation.
+This is an example URL. Successful integration depends on the deployed file, its exports, dependencies, and browser compatibility.
 
-Applications should use compatible module versions and avoid depending on internal implementation details.
+Before publishing an integration, verify:
 
----
+1. The module exists.
+2. The module is accessible over HTTPS.
+3. Its imports resolve correctly.
+4. Its public API is documented.
+5. Its dependencies are available.
+6. The target application is compatible.
 
-JosJis Ecosystem
+Do not depend on internal implementation files when a public entry point is available.
 
-josjis-code is intended to support the following applications and platforms.
+## JosJis Ecosystem
 
-Project| Website| Purpose
-josjis| "josjis.dev" (https://josjis.dev/)| Main ecosystem website
-josjis-app| "app.josjis.dev" (https://app.josjis.dev/)| Application dashboard
-josjis-staking| "staking.josjis.dev" (https://staking.josjis.dev/)| Staking platform
-josjis-liquidity| "liquidity.josjis.dev" (https://liquidity.josjis.dev/)| Liquidity platform
-josjis-market| "market.josjis.dev" (https://market.josjis.dev/)| Market information
-josjis-wealth| "wealth.josjis.dev" (https://wealth.josjis.dev/)| Digital asset wealth platform
-josjis-docs| "docs.josjis.dev" (https://docs.josjis.dev/)| Documentation
+josjis-code is intended to support shared infrastructure across the JosJis ecosystem.
 
----
+| Project | Website | Purpose |
+|---|---|---|
+| josjis | [josjis.dev](https://josjis.dev/) | Main ecosystem website |
+| josjis-app | [app.josjis.dev](https://app.josjis.dev/) | Application dashboard |
+| josjis-staking | [staking.josjis.dev](https://staking.josjis.dev/) | Staking platform |
+| josjis-liquidity | [liquidity.josjis.dev](https://liquidity.josjis.dev/) | Liquidity platform |
+| josjis-market | [market.josjis.dev](https://market.josjis.dev/) | Market platform |
+| josjis-wealth | [wealth.josjis.dev](https://wealth.josjis.dev/) | Digital asset wealth platform |
+| josjis-docs | [docs.josjis.dev](https://docs.josjis.dev/) | Documentation |
 
-Development Principles
+The table describes ecosystem projects and their intended roles. It does not guarantee that every listed product or feature is fully implemented.
 
-Modular Architecture
+## Development Principles
 
-Each module should have a clearly defined purpose and minimal unnecessary dependencies.
+### Modular Architecture
 
-Centralized Configuration
+Each module should have a clearly defined responsibility and avoid unnecessary dependencies.
+
+### Centralized Configuration
 
 Shared settings should be managed centrally to reduce duplication and inconsistencies.
 
-Security First
+### Reusable Infrastructure
 
-Security considerations should be included throughout development, integration, and maintenance.
+Applications should reuse existing shared services instead of creating duplicate implementations.
 
-Controlled Versioning
+### Security First
 
-Changes to shared modules should be reviewed and released through controlled version updates.
+Security must be considered throughout development, integration, and maintenance.
 
-Backward Compatibility
+### Controlled Versioning
+
+Changes to shared modules should be reviewed and released through controlled updates.
+
+### Backward Compatibility
 
 Updates should consider existing applications and avoid breaking integrations without a migration plan.
 
----
+### Documentation Accuracy
 
-Security
+Documentation must describe actual implementations, available APIs, and verified integration procedures.
 
-Security is a fundamental part of the JosJis infrastructure.
+## Security
 
-Development should follow these principles:
+All development must follow these principles:
 
-- Never expose private keys, passwords, or API secrets.
-- Validate external inputs and configuration values.
+- Never expose private keys, seed phrases, passwords, or API secrets.
+- Validate external input and configuration values.
 - Review dependencies before integration.
-- Avoid hardcoded sensitive configuration.
+- Avoid hardcoded shared configuration.
+- Use HTTPS for deployed resources.
 - Test changes before deployment.
 - Review smart contract integrations carefully.
+- Avoid exposing sensitive information in logs.
 
----
+## Development Documentation
 
-Development and Contributions
+Read the development documentation before creating or modifying shared modules.
+
+- [Development Guide](docs/development/README.md)
+- [Coding Standards](docs/development/coding-standards.md)
+- [JavaScript Template](docs/development/javascript-template.md)
+- [HTML Template](docs/development/html-template.md)
+- [CSS Template](docs/development/css-template.md)
+
+## Contributions and Usage
 
 josjis-code is maintained as shared infrastructure for the JosJis ecosystem.
 
-Access to the repository and permission to contribute are controlled by the repository owner.
+Repository access and contribution permissions are controlled by the repository owner.
 
-External contributions, collaboration, and code usage require appropriate authorization.
+External contributions and code usage require appropriate authorization.
 
 Submitting code does not automatically grant ownership or licensing rights over the project.
 
----
-
-Copyright and Usage
+## Copyright and License
 
 Copyright © 2026 JosJis. All rights reserved.
 
@@ -196,11 +281,7 @@ Public availability on GitHub does not place this project in the public domain o
 
 Third-party dependencies remain subject to their respective licenses and terms.
 
-For permission requests or authorized collaboration, contact the repository owner.
-
----
-
-Official Links
+## Official Links
 
 - Website: https://josjis.dev/
 - Infrastructure: https://code.josjis.dev/
@@ -210,6 +291,6 @@ Official Links
 
 ---
 
-josjis-code
+josjis
 
 One token. One community. Many possibilities.
