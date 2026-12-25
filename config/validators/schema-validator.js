@@ -1,6 +1,7 @@
 
-/*
- * Project: josjis
+/**
+ * ============================================================
+ * Project: josjis-code
  * File: config/validators/schema-validator.js
  * Description: Validates JSON Schema definitions, references, and configuration values.
  *
@@ -20,6 +21,7 @@
  * - Schema definitions are validated before configuration values.
  * - Internal references are resolved against the root schema.
  * - Unsupported schema features are rejected.
+ * ============================================================
  */
 
 // ------------------------------------------------------------
