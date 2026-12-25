@@ -27,13 +27,13 @@
  */
 
 // ------------------------------------------------------------
-// IMPORTS
+// Imports
 // ------------------------------------------------------------
 
 import { deepFreeze } from "./config-utils.js";
 
 // ------------------------------------------------------------
-// CONSTANTS
+// Constants
 // ------------------------------------------------------------
 
 export const CONFIG_SCHEMA_VERSION = 1;
@@ -42,7 +42,7 @@ const VERSION_PATTERN =
     "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)$";
 
 // ------------------------------------------------------------
-// PRIVATE FUNCTIONS
+// Private Functions
 // ------------------------------------------------------------
 
 function objectSchema(required, properties) {
@@ -94,7 +94,7 @@ function nullableContractAddressSchema() {
 }
 
 // ------------------------------------------------------------
-// PUBLIC CONSTANTS
+// Public Constants
 // ------------------------------------------------------------
 
 export const CONFIG_SCHEMA = deepFreeze({
@@ -499,7 +499,7 @@ export const CONFIG_SCHEMA = deepFreeze({
 });
 
 // ------------------------------------------------------------
-// MODULE EXPORTS
+// Module Exports
 // ------------------------------------------------------------
 
 export default CONFIG_SCHEMA;
