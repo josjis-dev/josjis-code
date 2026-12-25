@@ -247,6 +247,7 @@ export const CONFIG_SCHEMA = deepFreeze({
                 endpoints: {
                     type: "array",
                     minItems: 1,
+                    maxItems: 10,
                     items: objectSchema(
                         ["name", "url", "enabled"],
                         {
