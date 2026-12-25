@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/config-utils.js
  * Description: Provides reusable utilities for the centralized
  * configuration system.
