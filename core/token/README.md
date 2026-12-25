@@ -1,22 +1,12 @@
 # Core Token
 
-The `token/` directory is reserved for focused token metadata and balance services.
+Token operations are implemented in the parent module, `../token-manager.js`. This directory is reserved for future focused token components when a separate module is justified.
 
-## Intended Responsibilities
+## Current Implementation
 
-Token services may provide:
+The shared token manager provides read-only native and ERC-20 token operations, including balance, supply, allowance, metadata, and registry access.
 
-- Token metadata lookup.
-- Native and ERC-20 balance retrieval.
-- Decimal-aware amount formatting.
-- Token address and network consistency checks.
-- Coordination with the central token registry.
-
-## Current Status
-
-No implementation files are currently present in this directory. The token manager placeholder is located at `../token-manager.js`. Do not assume this directory exposes importable modules until implementations are added.
-
-## Development Guidelines
+## Guidelines
 
 - Read token addresses, symbols, and decimals from central configuration or the registry.
 - Do not hardcode shared token metadata in consuming applications.
