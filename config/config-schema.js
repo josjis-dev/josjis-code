@@ -39,7 +39,7 @@ import { deepFreeze } from "./config-utils.js";
 export const CONFIG_SCHEMA_VERSION = 1;
 
 const VERSION_PATTERN =
-    "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)$";
+    "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$";
 
 // ------------------------------------------------------------
 // Private Functions
@@ -94,7 +94,7 @@ function nullableContractAddressSchema() {
 }
 
 // ------------------------------------------------------------
-// Public Constants
+// Constants
 // ------------------------------------------------------------
 
 export const CONFIG_SCHEMA = deepFreeze({
