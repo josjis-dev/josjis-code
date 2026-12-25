@@ -1,3 +1,4 @@
+
 /**
  * ============================================================
  * Project: josjis-code
@@ -40,7 +41,6 @@ import {
 // ------------------------------------------------------------
 
 const LIQUIDITY_LIMITS = Object.freeze({
-    chainId: 137,
     maxFee: 1000000,
     maxTickSpacing: 32767,
     refreshInterval: 3600000
@@ -48,18 +48,6 @@ const LIQUIDITY_LIMITS = Object.freeze({
 
 const POOL_ID_PATTERN = /^0x[a-fA-F0-9]{64}$/;
 const ZERO_POOL_ID = `0x${"0".repeat(64)}`;
-
-// ------------------------------------------------------------
-// Private State
-// ------------------------------------------------------------
-
-// No private state required.
-
-// ------------------------------------------------------------
-// Private Functions
-// ------------------------------------------------------------
-
-// No private functions required.
 
 // ------------------------------------------------------------
 // Public Functions
@@ -97,13 +85,11 @@ export function validateLiquidity(config) {
 
     if (
         !isPositiveInteger(network.chainId) ||
-        network.chainId !== LIQUIDITY_LIMITS.chainId ||
         !isPositiveInteger(liquidity.chainId) ||
-        liquidity.chainId !== LIQUIDITY_LIMITS.chainId ||
         liquidity.chainId !== network.chainId
     ) {
         throw new Error(
-            "Liquidity configuration requires Polygon Mainnet."
+            "Liquidity and network chain IDs do not match."
         );
     }
 
