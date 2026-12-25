@@ -1,7 +1,6 @@
-
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/network-validator.js
  * Description: Validates blockchain network configuration.
  *
