@@ -64,7 +64,7 @@ const BLOCKED_PROPERTY_NAMES = new Set([
 // ------------------------------------------------------------
 
 /**
- * No private helper functions are required.
+ * Private helpers for EIP-55 checksum validation.
  */
 
 /**
