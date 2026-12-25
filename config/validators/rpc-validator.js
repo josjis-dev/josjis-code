@@ -1,7 +1,6 @@
-
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/rpc-validator.js
  * Description: Validates RPC configuration and endpoints.
  *
