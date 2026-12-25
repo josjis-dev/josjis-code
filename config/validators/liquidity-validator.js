@@ -1,7 +1,6 @@
-
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/liquidity-validator.js
  * Description: Validates liquidity configuration.
  *
