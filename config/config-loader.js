@@ -35,7 +35,7 @@
  */
 
 // ------------------------------------------------------------
-// IMPORTS
+// Imports
 // ------------------------------------------------------------
 
 import { validateConfig } from "./config-validator.js";
@@ -53,7 +53,7 @@ import {
 } from "./validators/version-validator.js";
 
 // ------------------------------------------------------------
-// CONSTANTS
+// Constants
 // ------------------------------------------------------------
 
 const CONFIG_URL = new URL("./app-config.json", import.meta.url);
@@ -71,7 +71,7 @@ const FETCH_RETRY_DELAY = 1000;
 const MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1000;
 
 // ------------------------------------------------------------
-// STATE
+// Private State
 // ------------------------------------------------------------
 
 let currentConfig = null;
@@ -81,7 +81,7 @@ let loadingPromise = null;
 let forceRefreshPromise = null;
 
 // ------------------------------------------------------------
-// ERROR HANDLING
+// Private Functions
 // ------------------------------------------------------------
 
 function createErrorMessage(error) {
@@ -95,10 +95,6 @@ function createErrorMessage(error) {
 
     return "Unknown configuration loading error.";
 }
-
-// ------------------------------------------------------------
-// REMOTE JSON FETCH
-// ------------------------------------------------------------
 
 async function fetchJSON(url) {
     const controller = new AbortController();
@@ -148,10 +144,6 @@ async function fetchJSON(url) {
     }
 }
 
-// ------------------------------------------------------------
-// FETCH AND VALIDATE REMOTE CONFIGURATION
-// ------------------------------------------------------------
-
 async function fetchRemoteConfiguration() {
     let lastError = null;
 
@@ -199,10 +191,6 @@ async function fetchRemoteConfiguration() {
         "Remote configuration fetch failed."
     );
 }
-
-// ------------------------------------------------------------
-// LOCAL CACHE
-// ------------------------------------------------------------
 
 function saveLocalCache(rawConfig, rawVersion) {
     try {
@@ -290,10 +278,6 @@ function loadLocalCache() {
     }
 }
 
-// ------------------------------------------------------------
-// ACTIVATE CONFIGURATION
-// ------------------------------------------------------------
-
 function activateConfiguration(rawConfig, rawVersion) {
     const cleanConfig = removeDocumentationProperties(
         rawConfig
@@ -306,10 +290,6 @@ function activateConfiguration(rawConfig, rawVersion) {
     currentConfig = deepFreeze(cleanConfig);
     currentVersion = deepFreeze(cleanVersion);
 }
-
-// ------------------------------------------------------------
-// LOADER OPTIONS
-// ------------------------------------------------------------
 
 function validateLoaderOptions(options) {
     if (!isPlainObject(options)) {
@@ -337,10 +317,6 @@ function validateLoaderOptions(options) {
 
     return true;
 }
-
-// ------------------------------------------------------------
-// REMOTE CONFIGURATION LOADING
-// ------------------------------------------------------------
 
 function startLoading({ forceRefresh = false } = {}) {
     if (loadingPromise) {
@@ -440,8 +416,36 @@ function startLoading({ forceRefresh = false } = {}) {
     return loadingPromise;
 }
 
+async function initializeConfiguration() {
+    const cached = loadLocalCache();
+
+    if (cached) {
+        activateConfiguration(
+            cached.config,
+            cached.version
+        );
+
+        console.info(
+            `[josjis config] Using cached version ${currentVersion.configVersion}.`
+        );
+
+        const refreshPromise = startLoading();
+
+        refreshPromise.catch(error => {
+            console.warn(
+                "[josjis config] Background refresh failed:",
+                createErrorMessage(error)
+            );
+        });
+
+        return currentConfig;
+    }
+
+    return startLoading();
+}
+
 // ------------------------------------------------------------
-// PUBLIC CONFIGURATION LOADER
+// Public Functions
 // ------------------------------------------------------------
 
 export async function loadConfig(options = {}) {
@@ -491,10 +495,6 @@ export async function loadConfig(options = {}) {
     }
 }
 
-// ------------------------------------------------------------
-// PUBLIC CONFIGURATION ACCESS
-// ------------------------------------------------------------
-
 export function getConfig() {
     if (!currentConfig) {
         throw new Error(
@@ -526,10 +526,6 @@ export function getConfigValue(path, fallback = undefined) {
         fallback
     );
 }
-
-// ------------------------------------------------------------
-// CACHE MANAGEMENT
-// ------------------------------------------------------------
 
 export function clearConfigMemory() {
     if (loadingPromise || forceRefreshPromise) {
@@ -563,39 +559,7 @@ export function clearConfigCache() {
 }
 
 // ------------------------------------------------------------
-// CACHE-FIRST INITIALIZATION
-// ------------------------------------------------------------
-
-async function initializeConfiguration() {
-    const cached = loadLocalCache();
-
-    if (cached) {
-        activateConfiguration(
-            cached.config,
-            cached.version
-        );
-
-        console.info(
-            `[josjis config] Using cached version ${currentVersion.configVersion}.`
-        );
-
-        const refreshPromise = startLoading();
-
-        refreshPromise.catch(error => {
-            console.warn(
-                "[josjis config] Background refresh failed:",
-                createErrorMessage(error)
-            );
-        });
-
-        return currentConfig;
-    }
-
-    return startLoading();
-}
-
-// ------------------------------------------------------------
-// PUBLIC INITIALIZATION PROMISE
+// Module Exports
 // ------------------------------------------------------------
 
 export const configReady = initializeConfiguration();
