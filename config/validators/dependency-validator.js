@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/dependency-validator.js
  * Description: Validates external dependency configuration.
  *
