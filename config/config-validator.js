@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/config-validator.js
  * Description: Coordinates validation of the complete
  * application configuration.
