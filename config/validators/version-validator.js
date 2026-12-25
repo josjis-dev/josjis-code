@@ -1,6 +1,7 @@
 
-/*
- * Project: josjis
+/**
+ * ============================================================
+ * Project: josjis-code
  * File: config/validators/version-validator.js
  * Description: Validates configuration version metadata and loader compatibility.
  *
@@ -24,6 +25,7 @@
  * - Semantic version comparison determines compatibility.
  * - Configuration metadata must match app-config.json.
  * - Unsupported schema versions are rejected.
+ * ============================================================
  */
 
 // ------------------------------------------------------------
