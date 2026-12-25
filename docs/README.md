@@ -1,37 +1,50 @@
 # josjis-code Documentation
 
-Welcome to the josjis-code documentation.
+This directory contains technical documentation, repository guidance, and development standards for the JosJis shared infrastructure repository.
 
-This repository provides shared infrastructure, reusable components, development resources, and tools for the JosJis ecosystem.
+## Development Documentation
 
-## Documentation
-
-### Development
-
-| Document | Description |
+| Document | Purpose |
 |---|---|
-| [Development Guide](development/README.md) | Development workflow and repository architecture. |
+| [Development Guide](development/README.md) | Development workflow and engineering principles. |
 | [Coding Standards](development/coding-standards.md) | Coding conventions, architecture rules, and security requirements. |
 | [JavaScript Template](development/javascript-template.md) | Standard structure for JavaScript modules. |
 | [HTML Template](development/html-template.md) | Standard structure for HTML pages. |
 | [CSS Template](development/css-template.md) | Standard structure for CSS stylesheets. |
+
+## Directory Guides
+
+- [Assets](../assets/README.md)
+- [Images](../assets/images/README.md)
+- [Components](../components/README.md)
+- [Central Configuration](../config/README.md)
+- [Core Infrastructure](../core/README.md)
+- [Core Public Entry Points](../core/public/README.md)
+- [Core Registry](../core/registry/README.md)
+- [Core RPC](../core/rpc/README.md)
+- [Core Wallet](../core/wallet/README.md)
+- [Core Token](../core/token/README.md)
+- [Core Data](../core/data/README.md)
+- [Core Transactions](../core/transaction/README.md)
+- [Core Error Handling](../core/error/README.md)
+- [Shared Stylesheets](../css/README.md)
+- [SDK](../sdk/README.md)
+- [Developer Tools](../tools/README.md)
 
 ## Repository Responsibilities
 
 | Directory | Responsibility |
 |---|---|
 | `config/` | Central public configuration and validation. |
-| `core/` | Shared Web3 infrastructure and services. |
+| `core/` | Shared Web3 infrastructure and service architecture. |
 | `components/` | Reusable interface components. |
-| `css/` | Shared styles and layout rules. |
-| `assets/images/` | Shared image assets. |
-| `sdk/` | Shared SDK interfaces and integration resources. |
+| `css/` | Shared stylesheets. |
+| `assets/` | Shared static resources. |
+| `sdk/` | SDK resources and integration interfaces. |
 | `tools/` | Development and diagnostic utilities. |
 | `docs/` | Technical documentation and development standards. |
 
 ## Architecture Principles
-
-The repository follows these principles:
 
 1. Centralized configuration.
 2. Modular and reusable architecture.
@@ -43,16 +56,12 @@ The repository follows these principles:
 
 ## Ecosystem Integration
 
-JosJis applications should reuse shared infrastructure from this repository where appropriate.
+JosJis applications should reuse shared infrastructure from this repository where appropriate. Application-specific pages, business logic, and product features should remain in their respective application repositories.
 
-Application-specific pages, business logic, and product features should remain in their respective application repositories.
+This repository is the shared infrastructure layer, not the implementation home for every application or product.
 
-Examples include dashboards, staking interfaces, liquidity applications, and other product-specific features.
+## Documentation Accuracy
 
-## Important
+Directory guides distinguish intended responsibilities from implemented functionality. Empty placeholder files must not be presented as working APIs.
 
-This repository is the shared infrastructure layer of the JosJis ecosystem.
-
-It is not intended to contain every application or product implementation.
-
-All documentation must reflect the actual repository structure and implemented functionality.
+Verify source files, exports, dependencies, and tests before relying on a documented module. Update the relevant README whenever directory structure, implementation status, or public APIs change.
