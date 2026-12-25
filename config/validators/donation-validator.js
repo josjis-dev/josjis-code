@@ -1,7 +1,7 @@
 
 /**
  * ============================================================
- * Project: josjis
+ * Project: josjis-code
  * File: config/validators/donation-validator.js
  * Description: Validates donation configuration.
  *
