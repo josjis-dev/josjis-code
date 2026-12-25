@@ -5,9 +5,8 @@
  * Description: Validates RPC configuration and endpoints.
  *
  * Responsibilities:
- * - Validate RPC configuration and timeout settings.
- * - Validate RPC endpoint URLs and properties.
- * - Prevent duplicate endpoint names and priorities.
+ * - Validate RPC settings and endpoint URLs.
+ * - Prevent duplicate endpoint names, URLs, and priorities.
  * - Ensure at least one RPC endpoint is enabled.
  * - Enforce RPC configuration limits.
  *
@@ -16,17 +15,8 @@
  *
  * Public API:
  * - validateRPC()
- *
- * Architecture:
- * - ES Module
- * - Modular design
- * - Configuration validation module
  * ============================================================
  */
-
-// ------------------------------------------------------------
-// Imports
-// ------------------------------------------------------------
 
 import {
     isValidUrl,
@@ -36,17 +26,14 @@ import {
     isPlainObject
 } from "../config-utils.js";
 
-// ------------------------------------------------------------
-// Constants
-// ------------------------------------------------------------
-
 const RPC_LIMITS = Object.freeze({
     retryAttempts: 10,
     timeout: 120000,
     retryDelay: 300000,
     healthCheckInterval: 3600000,
     failureThreshold: 100,
-    cooldownPeriod: 3600000
+    cooldownPeriod: 3600000,
+    endpoints: 10
 });
 
 const OPTIONAL_SETTINGS = Object.freeze([
@@ -57,28 +44,6 @@ const OPTIONAL_SETTINGS = Object.freeze([
     "cooldownPeriod"
 ]);
 
-// ------------------------------------------------------------
-// Private State
-// ------------------------------------------------------------
-
-// No private state required.
-
-// ------------------------------------------------------------
-// Private Functions
-// ------------------------------------------------------------
-
-// No private functions required.
-
-// ------------------------------------------------------------
-// Public Functions
-// ------------------------------------------------------------
-
-/**
- * Validate RPC configuration.
- *
- * @param {Object} config
- * @returns {boolean}
- */
 export function validateRPC(config) {
     const rpc = config?.rpc;
 
@@ -86,15 +51,15 @@ export function validateRPC(config) {
         !isPlainObject(rpc) ||
         !Array.isArray(rpc.endpoints) ||
         rpc.endpoints.length === 0 ||
+        rpc.endpoints.length > RPC_LIMITS.endpoints ||
         !isPositiveInteger(rpc.timeout) ||
         rpc.timeout > RPC_LIMITS.timeout
     ) {
-        throw new Error(
-            "Invalid RPC configuration."
-        );
+        throw new Error("Invalid RPC configuration.");
     }
 
     const names = new Set();
+    const urls = new Set();
     const priorities = new Set();
     let enabledCount = 0;
 
@@ -102,25 +67,36 @@ export function validateRPC(config) {
         if (
             !isPlainObject(endpoint) ||
             !isNonEmptyString(endpoint.name) ||
-            !isValidUrl(endpoint.url) ||
+            endpoint.name.length > 64 ||
+            !isValidUrl(endpoint.url, ["https:"]) ||
             typeof endpoint.enabled !== "boolean"
         ) {
-            throw new Error(
-                "Invalid RPC endpoint."
-            );
+            throw new Error("Invalid RPC endpoint.");
         }
 
-        const normalizedName = endpoint.name
-            .trim()
-            .toLowerCase();
+        const normalizedName = endpoint.name.trim().toLowerCase();
 
-        if (names.has(normalizedName)) {
-            throw new Error(
-                "Duplicate RPC endpoint name."
-            );
+        if (!normalizedName || names.has(normalizedName)) {
+            throw new Error("Duplicate or invalid RPC endpoint name.");
         }
 
         names.add(normalizedName);
+
+        const parsedUrl = new URL(endpoint.url);
+
+        if (parsedUrl.hash) {
+            throw new Error(
+                "RPC endpoint URLs must not contain fragments."
+            );
+        }
+
+        const normalizedUrl = parsedUrl.href;
+
+        if (urls.has(normalizedUrl)) {
+            throw new Error("Duplicate RPC endpoint URL.");
+        }
+
+        urls.add(normalizedUrl);
 
         if (endpoint.enabled) {
             enabledCount++;
@@ -128,15 +104,11 @@ export function validateRPC(config) {
 
         if (endpoint.priority !== undefined) {
             if (!isPositiveInteger(endpoint.priority)) {
-                throw new Error(
-                    "Invalid RPC endpoint priority."
-                );
+                throw new Error("Invalid RPC endpoint priority.");
             }
 
             if (priorities.has(endpoint.priority)) {
-                throw new Error(
-                    "Duplicate RPC endpoint priority."
-                );
+                throw new Error("Duplicate RPC endpoint priority.");
             }
 
             priorities.add(endpoint.priority);
@@ -144,9 +116,7 @@ export function validateRPC(config) {
     }
 
     if (enabledCount === 0) {
-        throw new Error(
-            "No enabled RPC endpoint is available."
-        );
+        throw new Error("No enabled RPC endpoint is available.");
     }
 
     for (const key of OPTIONAL_SETTINGS) {
@@ -157,15 +127,10 @@ export function validateRPC(config) {
         }
 
         if (!isNonNegativeInteger(value)) {
-            throw new Error(
-                `Invalid RPC setting: ${key}.`
-            );
+            throw new Error(`Invalid RPC setting: ${key}.`);
         }
 
-        if (
-            RPC_LIMITS[key] !== undefined &&
-            value > RPC_LIMITS[key]
-        ) {
+        if (value > RPC_LIMITS[key]) {
             throw new Error(
                 `RPC setting exceeds the allowed limit: ${key}.`
             );
@@ -174,9 +139,5 @@ export function validateRPC(config) {
 
     return true;
 }
-
-// ------------------------------------------------------------
-// Module Exports
-// ------------------------------------------------------------
 
 export default validateRPC;
