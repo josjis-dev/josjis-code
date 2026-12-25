@@ -111,6 +111,7 @@ async function fetchJSON(url) {
             headers: {
                 Accept: "application/json"
             },
+            redirect: "error",
             signal: controller.signal
         });
 
@@ -269,6 +270,14 @@ function loadLocalCache() {
         return parsed;
 
     } catch (error) {
+        try {
+            if (typeof localStorage !== "undefined") {
+                localStorage.removeItem(CACHE_KEY);
+            }
+        } catch {
+            // Cache cleanup is best-effort.
+        }
+
         console.warn(
             "[josjis config] Cached configuration rejected:",
             createErrorMessage(error)
