@@ -31,7 +31,7 @@ config/
     └── version-validator.js
 ```
 
-The list above describes the current configuration module layout. Check the repository when adding or moving files.
+The list above includes all configuration validators, including `version-validator.js`. Keep this tree synchronized whenever a configuration file is added, removed, or moved.
 
 ## Main Files
 
@@ -42,7 +42,7 @@ The list above describes the current configuration module layout. Check the repo
 | `config-loader.js` | Fetches, validates, activates, and caches configuration. |
 | `config-schema.js` | Defines the supported configuration structure and data constraints. |
 | `config-validator.js` | Coordinates configuration validation. |
-| `config-utils.js` | Provides reusable validation and configuration utilities. |
+| `config-utils.js` | Provides reusable validation and configuration utilities, including EIP-55 checks for mixed-case Ethereum addresses. |
 | `validators/` | Contains focused validators for individual configuration domains. |
 
 ## Configuration Data
@@ -123,6 +123,8 @@ Keep validation rules in the relevant validator rather than duplicating them acr
 - Never store private keys, seed phrases, passwords, or other secrets in these public files.
 - Treat remote configuration as untrusted input until validation succeeds.
 - Reject unsupported or malformed values instead of silently accepting them.
+- Validate mixed-case Ethereum addresses against EIP-55; uniformly lowercase or uppercase hexadecimal addresses are also accepted.
+- Keep internal schema references local to the root schema. External references and unsupported JSON Schema keywords must be rejected.
 - Keep active configuration immutable after activation.
 - Do not log sensitive values.
 
