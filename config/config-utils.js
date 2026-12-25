@@ -64,8 +64,143 @@ const BLOCKED_PROPERTY_NAMES = new Set([
 // ------------------------------------------------------------
 
 /**
- * No private helper functions are required.
+ * Private helpers for EIP-55 checksum validation.
  */
+
+/**
+ * Calculate the Keccak-256 hash used by EIP-55.
+ *
+ * @param {string} input
+ * @returns {string}
+ */
+function keccak256(input) {
+    const MASK = (1n << 64n) - 1n;
+    const ROTATION = [
+        0, 1, 62, 28, 27,
+        36, 44, 6, 55, 20,
+        3, 10, 43, 25, 39,
+        41, 45, 15, 21, 8,
+        18, 2, 61, 56, 14
+    ];
+    const ROUND_CONSTANTS = [
+        0x0000000000000001n, 0x0000000000008082n,
+        0x800000000000808an, 0x8000000080008000n,
+        0x000000000000808bn, 0x0000000080000001n,
+        0x8000000080008081n, 0x8000000000008009n,
+        0x000000000000008an, 0x0000000000000088n,
+        0x0000000080008009n, 0x000000008000000an,
+        0x000000008000808bn, 0x800000000000008bn,
+        0x8000000000008089n, 0x8000000000008003n,
+        0x8000000000008002n, 0x8000000000000080n,
+        0x000000000000800an, 0x800000008000000an,
+        0x8000000080008081n, 0x8000000000008080n,
+        0x0000000080000001n, 0x8000000080008008n
+    ];
+
+    const rotate = (value, shift) => {
+        if (shift === 0) return value;
+        const amount = BigInt(shift);
+        return ((value << amount) | (value >> (64n - amount))) & MASK;
+    };
+
+    const permutation = (state) => {
+        for (const roundConstant of ROUND_CONSTANTS) {
+            const columns = new Array(5);
+            for (let x = 0; x < 5; x++) {
+                columns[x] = state[x] ^ state[x + 5] ^
+                    state[x + 10] ^ state[x + 15] ^ state[x + 20];
+            }
+
+            const delta = columns.map((_, x) =>
+                columns[(x + 4) % 5] ^
+                rotate(columns[(x + 1) % 5], 1)
+            );
+
+            for (let y = 0; y < 5; y++) {
+                for (let x = 0; x < 5; x++) {
+                    state[x + 5 * y] ^= delta[x];
+                }
+            }
+
+            const moved = new Array(25).fill(0n);
+            for (let y = 0; y < 5; y++) {
+                for (let x = 0; x < 5; x++) {
+                    const index = x + 5 * y;
+                    const targetX = y;
+                    const targetY = (2 * x + 3 * y) % 5;
+                    moved[targetX + 5 * targetY] =
+                        rotate(state[index], ROTATION[index]);
+                }
+            }
+
+            for (let y = 0; y < 5; y++) {
+                for (let x = 0; x < 5; x++) {
+                    state[x + 5 * y] = moved[x + 5 * y] ^
+                        ((~moved[(x + 1) % 5 + 5 * y]) &
+                            moved[(x + 2) % 5 + 5 * y]);
+                }
+            }
+
+            state[0] ^= roundConstant;
+        }
+    };
+
+    const bytes = Array.from(input, character =>
+        character.charCodeAt(0)
+    );
+    const rate = 136;
+    bytes.push(0x01);
+    while (bytes.length % rate !== rate - 1) bytes.push(0);
+    bytes.push(0x80);
+
+    const state = new Array(25).fill(0n);
+    for (let offset = 0; offset < bytes.length; offset += rate) {
+        for (let index = 0; index < rate; index++) {
+            const lane = Math.floor(index / 8);
+            const shift = BigInt((index % 8) * 8);
+            state[lane] ^= BigInt(bytes[offset + index]) << shift;
+        }
+        permutation(state);
+    }
+
+    let output = "";
+    for (let index = 0; index < 4; index++) {
+        output += state[index].toString(16).padStart(16, "0")
+            .match(/../g).reverse().join("");
+    }
+    return output;
+}
+
+/**
+ * Check an address against its EIP-55 checksum.
+ *
+ * Uniform lowercase and uppercase addresses are valid.
+ *
+ * @param {string} address
+ * @returns {boolean}
+ */
+function hasValidAddressChecksum(address) {
+    const body = address.slice(2);
+
+    if (body === body.toLowerCase() || body === body.toUpperCase()) {
+        return true;
+    }
+
+    const lowercase = body.toLowerCase();
+    const hash = keccak256(lowercase);
+
+    for (let index = 0; index < body.length; index++) {
+        const shouldBeUppercase = parseInt(hash[index], 16) >= 8;
+        const isUppercase = body[index] >= "A" && body[index] <= "F";
+
+        if (/[a-fA-F]/.test(body[index]) &&
+            shouldBeUppercase !== isUppercase) {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 // ------------------------------------------------------------
 // Public Functions
@@ -220,12 +355,10 @@ export function compareVersions(versionA, versionB) {
 }
 
 /**
- * Validate an Ethereum-compatible address.
+ * Validate an Ethereum-compatible address using EIP-55 when mixed case is used.
  *
- * Checks hexadecimal format and rejects the zero address
- * unless explicitly allowed.
- *
- * This does not perform EIP-55 checksum validation.
+ * Uniform lowercase and uppercase addresses remain accepted.
+ * The zero address is rejected unless explicitly allowed.
  *
  * @param {*} address
  * @param {boolean} allowZero
@@ -234,19 +367,17 @@ export function compareVersions(versionA, versionB) {
 export function isValidAddress(address, allowZero = false) {
     if (
         typeof address !== "string" ||
-        !/^0x[a-fA-F0-9]{40}$/.test(address)
+        !/^0x[a-fA-F0-9]{40}$/.test(address) ||
+        typeof allowZero !== "boolean"
     ) {
         return false;
     }
 
-    if (
-        !allowZero &&
-        /^0x0{40}$/i.test(address)
-    ) {
+    if (!allowZero && /^0x0{40}$/i.test(address)) {
         return false;
     }
 
-    return true;
+    return hasValidAddressChecksum(address);
 }
 
 /**

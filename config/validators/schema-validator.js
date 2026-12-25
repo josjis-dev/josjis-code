@@ -98,15 +98,30 @@ function resolveSchemaReference(rootSchema, reference) {
         throw new Error("Unsupported schema reference.");
     }
 
-    const parts = reference
-        .slice(2)
-        .split("/")
-        .map((part) =>
-            part.replace(/~1/g, "/").replace(/~0/g, "~")
-        );
+    const encodedParts = reference.slice(2).split("/");
+
+    if (
+        encodedParts.length === 0 ||
+        encodedParts.some((part) =>
+            part.length === 0 || /~(?![01])/.test(part)
+        )
+    ) {
+        throw new Error("Invalid schema reference path.");
+    }
+
+    const parts = encodedParts.map((part) =>
+        part.replace(/~1/g, "/").replace(/~0/g, "~")
+    );
+
+    const blockedKeys = new Set([
+        "__proto__",
+        "prototype",
+        "constructor"
+    ]);
 
     return parts.reduce((current, key) => {
         if (
+            blockedKeys.has(key) ||
             current === null ||
             typeof current !== "object" ||
             !Object.prototype.hasOwnProperty.call(current, key)
@@ -262,10 +277,13 @@ function validateSchemaDefinition(
         }
 
         for (const [key, definition] of Object.entries(schema.$defs)) {
-            if (!key.trim()) {
+            if (
+                !key.trim() ||
+                ["__proto__", "prototype", "constructor"].includes(key)
+            ) {
                 schemaError(
                     path,
-                    "Schema definition keys cannot be empty."
+                    "Schema definition key is invalid."
                 );
             }
 
@@ -331,10 +349,13 @@ function validateSchemaDefinition(
         }
 
         for (const [key, value] of Object.entries(schema.properties)) {
-            if (!key.trim()) {
+            if (
+                !key.trim() ||
+                ["__proto__", "prototype", "constructor"].includes(key)
+            ) {
                 schemaError(
                     path,
-                    "Property names cannot be empty."
+                    "Schema property name is invalid."
                 );
             }
 
@@ -758,6 +779,7 @@ function validateSchemaValue(
 
         if (schema.pattern !== undefined) {
             const pattern = new RegExp(schema.pattern);
+            pattern.lastIndex = 0;
 
             if (!pattern.test(value)) {
                 schemaError(
