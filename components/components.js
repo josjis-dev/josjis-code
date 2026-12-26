@@ -72,10 +72,18 @@ export function createLink(label, href, options = {}) {
     throw new TypeError("A non-empty link destination is required.");
   }
 
+  const destination = href.trim();
+  const hasScheme = /^[a-z][a-z\\d+.-]*:/i.test(destination);
+  const safeScheme = /^(https?:|mailto:|tel:)/i.test(destination);
+
+  if (hasScheme && !safeScheme) {
+    throw new TypeError("The link destination uses an unsupported URL scheme.");
+  }
+
   const link = createElement("a", {
     className: options.className || "",
     text: label,
-    attributes: { href }
+    attributes: { href: destination }
   });
 
   if (options.external) {
