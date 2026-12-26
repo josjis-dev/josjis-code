@@ -37,11 +37,11 @@ import {
 // ------------------------------------------------------------
 
 const REQUIRED_CONTRACTS = Object.freeze([
-    "JJS_TOKEN",
-    "JJS_STAKING"
+    "JJS_TOKEN"
 ]);
 
 const OPTIONAL_CONTRACTS = Object.freeze([
+    "JJS_STAKING",
     "JJS_LOCKER",
     "JJS_LIQUIDITY"
 ]);
