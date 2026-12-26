@@ -28,11 +28,79 @@
  */
 
 const DEFAULT_COMPONENT_CLASS = "jj-ui";
+const URL_ATTRIBUTES = new Set([
+  "href",
+  "src",
+  "action",
+  "formaction",
+  "poster",
+  "cite",
+  "xlink:href"
+]);
+const SAFE_URL_PROTOCOLS = new Set([
+  "http:",
+  "https:",
+  "mailto:",
+  "tel:"
+]);
 
 function assertDocument() {
   if (typeof document === "undefined") {
     throw new Error("DOM APIs are not available in this environment.");
   }
+}
+
+function validateAttributeName(name) {
+  if (
+    typeof name !== "string" ||
+    !/^[a-z][a-z0-9:._-]*$/i.test(name)
+  ) {
+    throw new TypeError("A valid attribute name is required.");
+  }
+
+  const normalizedName = name.toLowerCase();
+
+  if (
+    normalizedName.startsWith("on") ||
+    normalizedName === "srcdoc"
+  ) {
+    throw new TypeError(
+      `The ${name} attribute is not supported for security reasons.`
+    );
+  }
+
+  return normalizedName;
+}
+
+function validateAttributeValue(name, value) {
+  const normalizedName = validateAttributeName(name);
+
+  if (
+    URL_ATTRIBUTES.has(normalizedName) &&
+    typeof value === "string" &&
+    value.trim() !== ""
+  ) {
+    let parsedUrl;
+
+    try {
+      parsedUrl = new URL(
+        value.trim(),
+        document.baseURI || "https://josjis.invalid/"
+      );
+    } catch {
+      throw new TypeError(
+        `The ${name} attribute must contain a valid URL.`
+      );
+    }
+
+    if (!SAFE_URL_PROTOCOLS.has(parsedUrl.protocol)) {
+      throw new TypeError(
+        `The ${name} attribute uses an unsupported URL scheme.`
+      );
+    }
+  }
+
+  return normalizedName;
 }
 
 function appendValue(parent, value) {
@@ -86,16 +154,12 @@ export function createElement(tagName, options = {}) {
       return;
     }
 
-    if (name.toLowerCase().startsWith("on")) {
-      throw new TypeError(
-        "Inline event-handler attributes are not supported."
-      );
-    }
+    const normalizedName = validateAttributeValue(name, value);
 
     if (value === true) {
-      element.setAttribute(name, "");
+      element.setAttribute(normalizedName, "");
     } else {
-      element.setAttribute(name, String(value));
+      element.setAttribute(normalizedName, String(value));
     }
   });
 
@@ -122,18 +186,6 @@ export function createLink(label, href, options = {}) {
   }
 
   const destination = href.trim();
-
-  const hasScheme =
-    /^[a-z][a-z\d+.-]*:/i.test(destination);
-
-  const safeScheme =
-    /^(https?:|mailto:|tel:)/i.test(destination);
-
-  if (hasScheme && !safeScheme) {
-    throw new TypeError(
-      "The link destination uses an unsupported URL scheme."
-    );
-  }
 
   const link = createElement("a", {
     className: options.className || "",
