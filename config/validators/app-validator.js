@@ -40,7 +40,9 @@ const REQUIRED_URL_FIELDS = Object.freeze([
     "websiteUrl",
     "appUrl",
     "stakingUrl",
-    "liquidityUrl"
+    "liquidityUrl",
+    "docsUrl",
+    "wealthUrl"
 ]);
 
 export function validateApp(config) {
