@@ -28,5 +28,5 @@ jobs:
         with:
           node-version: 22
 
-      - name: Run syntax, import, configuration, and regression checks
+      - name: Run syntax, import, asset, configuration, and regression checks
         run: npm run ci
