@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const PUBLIC_API = [
   ["appkit", "AppKit", "../appkit-manager.js"],
@@ -13,7 +14,35 @@ const PUBLIC_API = [
   ["error", "Error", "../error-manager.js"]
 ];
 
-test("all documented Core public entry points export the expected namespace", async () => {
+const originalFetch = globalThis.fetch;
+let Registry;
+let ErrorAPI;
+
+globalThis.fetch = async (input, options) => {
+  const url = input instanceof URL ? input : new URL(input);
+
+  if (url.protocol === "file:") {
+    const body = await readFile(fileURLToPath(url));
+
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": "application/json"
+      }
+    });
+  }
+
+  return originalFetch(input, options);
+};
+
+try {
+  ({ Registry } = await import("../core/public/registry.js"));
+  ({ Error: ErrorAPI } = await import("../core/public/error.js"));
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
+test("all Core public entry points export their documented namespace", async () => {
   for (const [file, namespace, target] of PUBLIC_API) {
     const source = await readFile(
       new URL(`../core/public/${file}.js`, import.meta.url),
@@ -27,9 +56,15 @@ test("all documented Core public entry points export the expected namespace", as
   }
 });
 
-test("Error public API loads and exposes its error utilities", async () => {
-  const { Error: ErrorAPI } = await import("../core/public/error.js");
+test("Registry public API loads with the local central configuration", () => {
+  assert.ok(Registry);
+  assert.ok(Registry.NETWORK);
+  assert.ok(Registry.CONTRACTS);
+  assert.equal(typeof Registry.getContract, "function");
+  assert.equal(typeof Registry.getRegistryConfigVersion, "function");
+});
 
+test("Error public API loads and exposes its error utilities", () => {
   assert.ok(ErrorAPI);
   assert.ok(Object.keys(ErrorAPI).length > 0);
 });
