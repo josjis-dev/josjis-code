@@ -143,6 +143,8 @@ export const CONFIG_SCHEMA = deepFreeze({
                 "appUrl",
                 "stakingUrl",
                 "liquidityUrl",
+                "docsUrl",
+                "wealthUrl",
                 "defaultChainId",
                 "defaultTokenSymbol"
             ],
@@ -159,6 +161,8 @@ export const CONFIG_SCHEMA = deepFreeze({
                 appUrl: urlSchema(),
                 stakingUrl: urlSchema(),
                 liquidityUrl: urlSchema(),
+                docsUrl: urlSchema(),
+                wealthUrl: urlSchema(),
 
                 defaultChainId: positiveIntegerSchema(),
                 defaultTokenSymbol: {
