@@ -74,7 +74,7 @@
         <article class="test"><div><strong>Waiting for test run</strong><p>Press Run Integration Tests to begin.</p></div><span class="status skip">READY</span></article>
       </div>
       <div class="actions">
-        <button class="secondary" id="copy-output" type="button" disabled>Copy Test Output</button>
+        <button class="secondary" id="copy-output" type="button">Copy Test Output</button>
         <span class="copy-state" id="copy-state" role="status" aria-live="polite">Run the tests to generate output.</span>
       </div>
       <details>
@@ -140,32 +140,45 @@
       }
     }
 
+    function copyWithFallback(value) {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      area.style.pointerEvents = "none";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      const copied = document.execCommand("copy");
+      area.remove();
+      return copied;
+    }
+
     async function copyOutput() {
-      if (!latestOutput) return;
+      if (!latestOutput) {
+        copyState.textContent = "No report yet. Run Integration Tests first.";
+        return;
+      }
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(latestOutput);
-        } else {
-          const area = document.createElement("textarea");
-          area.value = latestOutput;
-          area.setAttribute("readonly", "");
-          area.style.position = "fixed";
-          area.style.opacity = "0";
-          document.body.appendChild(area);
-          area.select();
-          const copied = document.execCommand("copy");
-          area.remove();
-          if (!copied) throw new Error("Clipboard access is unavailable.");
+          try {
+            await navigator.clipboard.writeText(latestOutput);
+          } catch {
+            if (!copyWithFallback(latestOutput)) throw new Error("Clipboard access is unavailable. Select and copy the Diagnostic JSON manually.");
+          }
+        } else if (!copyWithFallback(latestOutput)) {
+          throw new Error("Clipboard access is unavailable. Select and copy the Diagnostic JSON manually.");
         }
         copyState.textContent = "Test output copied.";
       } catch (error) {
-        copyState.textContent = error instanceof Error ? "Copy failed: " + error.message : "Copy failed.";
+        copyState.textContent = error instanceof Error ? error.message : "Copy failed.";
       }
     }
 
     async function runTests() {
       runButton.disabled = true;
-      copyButton.disabled = true;
       results.length = 0;
       latestOutput = "";
       copyState.textContent = "Generating test output…";
@@ -303,7 +316,6 @@
       };
       latestOutput = JSON.stringify(report, null, 2);
       jsonElement.textContent = latestOutput;
-      copyButton.disabled = false;
       copyState.textContent = "Copy the complete integration report as JSON.";
       runState.textContent = summary.failed === 0
         ? "Completed · no failed checks"
