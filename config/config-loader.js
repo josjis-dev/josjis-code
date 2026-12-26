@@ -69,6 +69,7 @@ const FETCH_RETRY_ATTEMPTS = 2;
 const FETCH_RETRY_DELAY = 1000;
 
 const MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1000;
+const MAX_REMOTE_RESPONSE_BYTES = 256 * 1024;
 
 // ------------------------------------------------------------
 // Private State
@@ -121,7 +122,47 @@ async function fetchJSON(url) {
             );
         }
 
-        const data = await response.json();
+        if (
+            response.url &&
+            new URL(response.url).origin !== url.origin
+        ) {
+            throw new Error(
+                `Unexpected response origin while loading ${url.pathname}.`
+            );
+        }
+
+        const contentLength = response.headers.get("content-length");
+
+        if (
+            contentLength !== null &&
+            Number.isFinite(Number(contentLength)) &&
+            Number(contentLength) > MAX_REMOTE_RESPONSE_BYTES
+        ) {
+            throw new Error(
+                `Configuration response exceeds the size limit for ${url.pathname}.`
+            );
+        }
+
+        const responseText = await response.text();
+
+        if (
+            new TextEncoder().encode(responseText).byteLength >
+            MAX_REMOTE_RESPONSE_BYTES
+        ) {
+            throw new Error(
+                `Configuration response exceeds the size limit for ${url.pathname}.`
+            );
+        }
+
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error(
+                `Invalid JSON returned by ${url.pathname}.`
+            );
+        }
 
         if (!isPlainObject(data)) {
             throw new Error(
@@ -548,6 +589,12 @@ export function clearConfigMemory() {
 }
 
 export function clearConfigCache() {
+    if (loadingPromise || forceRefreshPromise) {
+        throw new Error(
+            "Cannot clear configuration cache while loading is in progress."
+        );
+    }
+
     try {
         if (typeof localStorage === "undefined") {
             return false;
