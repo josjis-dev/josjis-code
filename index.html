@@ -1136,25 +1136,56 @@
     const menuToggle = document.querySelector(".menu-toggle");
     const mainNavigation = document.getElementById("main-navigation");
 
-    menuToggle.addEventListener("click", () => {
-      const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-      menuToggle.setAttribute("aria-expanded", String(!isExpanded));
-      menuToggle.setAttribute(
-        "aria-label",
-        isExpanded ? "Open navigation menu" : "Close navigation menu"
-      );
-      mainNavigation.classList.toggle("is-open", !isExpanded);
-    });
-
-    mainNavigation.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
+    if (menuToggle && mainNavigation) {
+      const closeNavigation = () => {
         menuToggle.setAttribute("aria-expanded", "false");
         menuToggle.setAttribute("aria-label", "Open navigation menu");
         mainNavigation.classList.remove("is-open");
-      });
-    });
+      };
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+      menuToggle.addEventListener("click", () => {
+        const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+
+        if (isExpanded) {
+          closeNavigation();
+          return;
+        }
+
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuToggle.setAttribute("aria-label", "Close navigation menu");
+        mainNavigation.classList.add("is-open");
+      });
+
+      mainNavigation.addEventListener("click", (event) => {
+        if (event.target.closest("a")) closeNavigation();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          menuToggle.getAttribute("aria-expanded") === "true"
+        ) {
+          closeNavigation();
+          menuToggle.focus();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          menuToggle.getAttribute("aria-expanded") === "true" &&
+          !menuToggle.contains(event.target) &&
+          !mainNavigation.contains(event.target)
+        ) {
+          closeNavigation();
+        }
+      });
+    }
+
+    const yearElement = document.getElementById("year");
+
+    if (yearElement) {
+      yearElement.textContent = String(new Date().getFullYear());
+    }
   </script>
 
 </body>

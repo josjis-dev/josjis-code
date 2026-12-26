@@ -43,10 +43,7 @@ await configReady;
 
 const APP_CONFIG = getConfig();
 
-if (
-    !isPlainObject(APP_CONFIG?.contracts) ||
-    !isPlainObject(APP_CONFIG?.staking)
-) {
+if (!isPlainObject(APP_CONFIG?.contracts)) {
     throw new Error(
         "Smart contract configuration is unavailable."
     );
@@ -98,15 +95,19 @@ if (
     );
 }
 
-if (
-    !addressesEqual(
-        CONTRACT_CONFIG.JJS_STAKING,
-        APP_CONFIG.staking.contractAddress
-    )
-) {
-    throw new Error(
-        "Staking contract address does not match the staking configuration."
-    );
+if (APP_CONFIG.staking !== undefined) {
+    if (
+        !isPlainObject(APP_CONFIG.staking) ||
+        !isValidAddress(APP_CONFIG.staking.contractAddress) ||
+        !addressesEqual(
+            CONTRACT_CONFIG.JJS_STAKING,
+            APP_CONFIG.staking.contractAddress
+        )
+    ) {
+        throw new Error(
+            "Staking contract address does not match the staking configuration."
+        );
+    }
 }
 
 export const SMART_CONTRACTS = deepFreeze({
@@ -142,6 +143,12 @@ export function getSmartContract(name) {
     ) {
         throw new Error(
             `Smart contract ${name} is not registered.`
+        );
+    }
+
+    if (!isValidAddress(SMART_CONTRACTS[name].address)) {
+        throw new Error(
+            `Contract address is not configured: ${name}.`
         );
     }
 

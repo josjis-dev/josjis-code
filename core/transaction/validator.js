@@ -234,7 +234,6 @@ function normalizeAmount(amount, symbol) {
 
     if (
         typeof amount !== "string" &&
-        typeof amount !== "number" &&
         typeof amount !== "bigint"
     ) {
         throw new Error(
@@ -242,14 +241,6 @@ function normalizeAmount(amount, symbol) {
         );
     }
 
-    if (
-        typeof amount === "number" &&
-        !Number.isFinite(amount)
-    ) {
-        throw new Error(
-            `Invalid ${symbol} amount format.`
-        );
-    }
 
     const amountString = String(amount).trim();
 

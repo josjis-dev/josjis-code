@@ -282,10 +282,10 @@ export const CONFIG_SCHEMA = deepFreeze({
         ),
 
         contracts: objectSchema(
-            ["JJS_TOKEN", "JJS_STAKING"],
+            ["JJS_TOKEN"],
             {
                 JJS_TOKEN: contractAddressSchema(),
-                JJS_STAKING: contractAddressSchema(),
+                JJS_STAKING: nullableContractAddressSchema(),
                 JJS_LOCKER: nullableContractAddressSchema(),
                 JJS_LIQUIDITY: nullableContractAddressSchema()
             }
