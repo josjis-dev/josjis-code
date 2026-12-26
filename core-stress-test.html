@@ -234,15 +234,35 @@
       });
 
       if (rpcModule?.RPC) {
-        await check(results, "RPC endpoint health snapshot", async () => {
+        await check(results, "RPC endpoint health check and snapshot", async () => {
+          const healthCheckPassed = await rpcModule.RPC.checkRPC();
           const endpoints = rpcModule.RPC.getRPCHealth();
+
           if (!Array.isArray(endpoints) || endpoints.length === 0) {
             throw new Error("No configured RPC endpoint health data is available.");
           }
+
+          if (!healthCheckPassed) {
+            throw new Error("No configured RPC endpoint passed the active health check.");
+          }
+
+          const healthyEndpoints = endpoints.filter(item => item.healthy === true);
+          const activeEndpoints = endpoints.filter(item => item.active);
+
+          if (healthyEndpoints.length === 0 || activeEndpoints.length === 0) {
+            throw new Error("The active RPC health check passed without a healthy active endpoint.");
+          }
+
           return {
+            healthCheckPassed,
             endpointCount: endpoints.length,
-            activeEndpoints: endpoints.filter(item => item.active).map(item => item.name),
-            healthyEndpoints: endpoints.filter(item => item.healthy === true).length
+            activeEndpoints: activeEndpoints.map(item => item.name),
+            healthyEndpoints: healthyEndpoints.length,
+            healthStatus: endpoints.map(item => ({
+              name: item.name,
+              active: item.active,
+              healthy: item.healthy
+            }))
           };
         });
 
