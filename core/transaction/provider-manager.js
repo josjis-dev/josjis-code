@@ -185,23 +185,23 @@ function attachProviderListeners(provider) {
     const attachedEvents = [];
 
     try {
+        attachedEvents.push("accountsChanged");
         provider.on(
             "accountsChanged",
             handleAccountsChanged
         );
-        attachedEvents.push("accountsChanged");
 
+        attachedEvents.push("chainChanged");
         provider.on(
             "chainChanged",
             handleChainChanged
         );
-        attachedEvents.push("chainChanged");
 
+        attachedEvents.push("disconnect");
         provider.on(
             "disconnect",
             handleProviderDisconnect
         );
-        attachedEvents.push("disconnect");
     } catch (error) {
         for (const event of attachedEvents.reverse()) {
             const listener = {
