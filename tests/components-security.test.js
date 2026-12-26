@@ -173,3 +173,48 @@ test("createElement rejects non-string URL attribute values", () => {
     globalThis.document = originalDocument;
   }
 });
+
+
+test("createElement rejects active and document-control elements", () => {
+  globalThis.document = {
+    baseURI: "https://josjis.dev/",
+    createElement: (tagName) => new MockElement(tagName),
+    createTextNode: (value) => ({ nodeType: 3, textContent: value })
+  };
+
+  try {
+    for (const tagName of [
+      "script",
+      "iframe",
+      "object",
+      "embed",
+      "base",
+      "meta"
+    ]) {
+      assert.throws(
+        () => createElement(tagName),
+        /not supported for security reasons/i,
+        tagName
+      );
+    }
+  } finally {
+    globalThis.document = originalDocument;
+  }
+});
+
+test("createElement normalizes safe element names", () => {
+  globalThis.document = {
+    baseURI: "https://josjis.dev/",
+    createElement: (tagName) => new MockElement(tagName),
+    createTextNode: (value) => ({ nodeType: 3, textContent: value })
+  };
+
+  try {
+    const element = createElement("DIV", { text: "Safe content" });
+
+    assert.equal(element.tagName, "div");
+    assert.equal(element.textContent, "Safe content");
+  } finally {
+    globalThis.document = originalDocument;
+  }
+});
