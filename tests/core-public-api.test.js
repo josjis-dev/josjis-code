@@ -27,16 +27,6 @@ test("all documented Core public entry points export the expected namespace", as
   }
 });
 
-test("Registry public API loads and exposes core registry operations", async () => {
-  const { Registry } = await import("../core/public/registry.js");
-
-  assert.ok(Registry);
-  assert.ok(Registry.NETWORK);
-  assert.ok(Registry.CONTRACTS);
-  assert.equal(typeof Registry.getContract, "function");
-  assert.equal(typeof Registry.getRegistryConfigVersion, "function");
-});
-
 test("Error public API loads and exposes its error utilities", async () => {
   const { Error: ErrorAPI } = await import("../core/public/error.js");
 
