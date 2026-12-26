@@ -6,6 +6,7 @@ Automatically generated from the repository contents.
 .
 |-- .github
 |   `-- workflows
+|       |-- ci.yml
 |       `-- update-tree.yml
 |-- assets
 |   |-- images
@@ -110,8 +111,15 @@ Automatically generated from the repository contents.
 |   |   |-- javascript-template.md
 |   |   `-- README.md
 |   `-- README.md
+|-- scripts
+|   |-- check-js-syntax.js
+|   |-- check-local-imports.js
+|   `-- validate-config.js
 |-- sdk
 |   `-- README.md
+|-- tests
+|   |-- config.test.js
+|   `-- core-public-api.test.js
 |-- tools
 |   |-- diagnostics
 |   |   `-- system-diagnostic.js
@@ -121,5 +129,6 @@ Automatically generated from the repository contents.
 |-- core-stress-test.html
 |-- core-test.html
 |-- index.html
+|-- package.json
 `-- README.md
 ```
