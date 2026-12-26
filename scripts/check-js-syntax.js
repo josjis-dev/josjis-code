@@ -35,7 +35,7 @@ async function collectFiles(directory, extension) {
 function checkJavaScript(source, label) {
   const result = spawnSync(
     process.execPath,
-    ["--check", "-"],
+    ["--check", "--input-type=module", "-"],
     { input: source, encoding: "utf8" }
   );
 
@@ -64,7 +64,7 @@ function extractExecutableInlineScripts(html, file) {
     }
 
     const typeMatch = attributes.match(/\btype\s*=\s*["']?([^\s"'>]+)/i);
-    const type = typeMatch?.[1]?.toLowerCase() ?? "";
+    const type = typeMatch?.[1]?.split(";")[0]?.toLowerCase() ?? "";
 
     if (
       type &&
