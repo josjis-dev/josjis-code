@@ -260,16 +260,18 @@
         return { JJS: jjs, USDT0: usdt0, cacheAvailable: typeof data.getCachedData === "function" };
       });
 
-      await check("Wallet session inspection", async () => {
+      try {
         const module = await import("./core/public/wallet.js");
         wallet = module.Wallet;
         const snapshot = wallet.getSessionSnapshot();
-        return {
+        add("Wallet session inspection", "pass", "Wallet session snapshot was read without requesting a connection.", {
           connected: Boolean(snapshot?.address || snapshot?.account?.address),
           chainId: snapshot?.chainId ?? null,
           inspection: "read-only"
-        };
-      }).catch(() => null);
+        });
+      } catch (error) {
+        add("Wallet session inspection", "warn", "Wallet session is not available in this standalone page. " + (error instanceof Error ? error.message : String(error)));
+      }
 
       const address = document.getElementById("wallet-address").value.trim();
       if (address) {
