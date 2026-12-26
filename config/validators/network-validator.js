@@ -41,6 +41,16 @@ import {
 // Constants
 // ------------------------------------------------------------
 
+/**
+ * Immutable trust policy for the production deployment.
+ *
+ * These values are intentionally pinned in code rather than loaded from
+ * app-config.json. The configuration describes the selected network; this
+ * allowlist prevents a modified configuration from silently redirecting
+ * the application to another chain or an untrusted block explorer.
+ *
+ * Update this policy only as part of a reviewed network migration.
+ */
 const POLYGON_NETWORK = Object.freeze({
     name: "Polygon Mainnet",
     chainId: 137,
@@ -194,6 +204,7 @@ export function validateNetwork(config) {
 
         if (
             explorerUrl.protocol !== "https:" ||
+            explorerUrl.origin !== baseUrl.origin ||
             explorerUrl.hostname !== POLYGON_NETWORK.explorer.hostname ||
             explorerUrl.port ||
             explorerUrl.username ||
