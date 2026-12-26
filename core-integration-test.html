@@ -314,7 +314,9 @@
         summary,
         checks: results
       };
-      latestOutput = JSON.stringify(report, null, 2);
+      latestOutput = JSON.stringify(report, (_key, value) => {
+        return typeof value === "bigint" ? value.toString() : value;
+      }, 2);
       jsonElement.textContent = latestOutput;
       copyState.textContent = "Copy the complete integration report as JSON.";
       runState.textContent = summary.failed === 0
