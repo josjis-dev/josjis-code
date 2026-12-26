@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { checkConfig, validateConfig } from "../config/config-validator.js";
+
+const config = JSON.parse(
+  await readFile(new URL("../config/app-config.json", import.meta.url), "utf8")
+);
+const version = JSON.parse(
+  await readFile(new URL("../config/version.json", import.meta.url), "utf8")
+);
+
+test("central configuration and version metadata validate", () => {
+  assert.equal(validateConfig(config, version), true);
+});
+
+test("configuration and version files use matching versions", () => {
+  assert.equal(config.configVersion, version.configVersion);
+  assert.equal(config.schemaVersion, version.schemaVersion);
+});
+
+test("configuration validation rejects mismatched versions", () => {
+  const invalidVersion = {
+    ...version,
+    configVersion: "99.0.0"
+  };
+
+  assert.throws(
+    () => validateConfig(config, invalidVersion),
+    /version/i
+  );
+});
+
+test("configuration validation rejects missing required application data", () => {
+  const invalidConfig = structuredClone(config);
+  delete invalidConfig.app.name;
+
+  assert.throws(
+    () => validateConfig(invalidConfig, version)
+  );
+});
+
+test("checkConfig reports invalid input without throwing", () => {
+  const result = checkConfig(null, version);
+
+  assert.equal(result.valid, false);
+  assert.equal(typeof result.error, "string");
+  assert.ok(result.error.length > 0);
+});
