@@ -212,19 +212,35 @@ export function validateConfig(
         );
     }
 
-    validateSchema(
-        config,
-        CONFIG_SCHEMA
-    );
+    if (
+        validateSchema(
+            config,
+            CONFIG_SCHEMA
+        ) !== true
+    ) {
+        throw new Error(
+            "Configuration schema validation did not complete successfully."
+        );
+    }
 
-    validateVersion(
-        config,
-        version,
-        loaderVersion
-    );
+    if (
+        validateVersion(
+            config,
+            version,
+            loaderVersion
+        ) !== true
+    ) {
+        throw new Error(
+            "Configuration version validation did not complete successfully."
+        );
+    }
 
     for (const validator of CONFIG_VALIDATORS) {
-        validator(config);
+        if (validator(config) !== true) {
+            throw new Error(
+                `Configuration validator did not complete successfully: ${validator.name || "unknown"}.`
+            );
+        }
     }
 
     return true;
