@@ -1,11 +1,29 @@
 :root {
+  --jj-brand-bg: #0c0914;
+  --jj-brand-bg-secondary: #120d1d;
+  --jj-brand-card: #171222;
+  --jj-brand-card-hover: #211633;
+  --jj-brand-purple: #9b5cff;
+  --jj-brand-purple-dark: #6e35c5;
+  --jj-brand-purple-light: #bd91ff;
+  --jj-brand-text: #f5f0ff;
+  --jj-brand-muted: #b8adc9;
+  --jj-brand-border: #342747;
+  --jj-brand-success: #65d99a;
+  --jj-brand-danger: #ff7777;
+  --jj-brand-warning: #f4d48b;
+  --jj-brand-radius: 15px;
+  --jj-brand-transition: 0.25s ease;
+}
+
+:root {
   --jj-layout-width: 1120px;
   --jj-layout-gutter: clamp(16px, 4vw, 32px);
-  --jj-layout-border: rgba(148, 163, 184, 0.18);
-  --jj-layout-text: #e8edf5;
-  --jj-layout-muted: #9aa8bb;
-  --jj-layout-surface: rgba(12, 20, 34, 0.92);
-  --jj-layout-accent: #61e6b1;
+  --jj-layout-border: var(--jj-brand-border);
+  --jj-layout-text: var(--jj-brand-text);
+  --jj-layout-muted: var(--jj-brand-muted);
+  --jj-layout-surface: rgba(12, 9, 20, 0.96);
+  --jj-layout-accent: var(--jj-brand-purple);
 }
 
 .jj-layout-container {
