@@ -25,25 +25,31 @@ Its main objectives are:
 
 ```text
 josjis-code/
-│
+├── .github/
+│   └── workflows/
+│       └── update-tree.yml
 ├── assets/
+│   ├── README.md
 │   └── images/
-│
+│       ├── README.md
+│       ├── josjis-logo-circle.png
+│       ├── josjis-logo.jpg
+│       ├── pol-logo.png
+│       └── usdt0-logo.png
 ├── components/
 │   ├── README.md
 │   ├── components.js
 │   ├── footer.js
 │   └── header.js
-│
 ├── config/
 │   ├── README.md
 │   ├── app-config.json
+│   ├── version.json
 │   ├── config-loader.js
 │   ├── config-schema.js
 │   ├── config-utils.js
 │   ├── config-validator.js
 │   └── validators/
-│
 ├── core/
 │   ├── README.md
 │   ├── index.js
@@ -55,20 +61,18 @@ josjis-code/
 │   ├── token-manager.js
 │   ├── transaction-manager.js
 │   ├── wallet-manager.js
-│   │
 │   ├── public/
 │   ├── registry/
 │   ├── error/
 │   ├── rpc/
 │   ├── token/
+│   ├── data/
 │   ├── wallet/
 │   └── transaction/
-│
 ├── css/
 │   ├── README.md
 │   ├── shared-layout.css
 │   └── style.css
-│
 ├── docs/
 │   ├── README.md
 │   └── development/
@@ -77,21 +81,19 @@ josjis-code/
 │       ├── css-template.md
 │       ├── html-template.md
 │       └── javascript-template.md
-│
 ├── sdk/
 │   └── README.md
-│
 ├── tools/
 │   ├── README.md
 │   └── diagnostics/
 │       └── system-diagnostic.js
-│
 ├── CNAME
 ├── README.md
+├── TREE.md
 └── index.html
 ```
 
-This structure describes the repository organization. Refer to the actual files and their implementations before using any module.
+The detailed, automatically generated directory listing is maintained in [TREE.md](TREE.md). This overview highlights the main repository areas; check the actual files before relying on a module or API.
 
 ## Core Architecture
 
@@ -108,17 +110,11 @@ The Core layer provides shared infrastructure for the JosJis ecosystem.
 | Transaction | Transaction preparation and execution |
 | Error | Error classification, normalization, and monitoring |
 
-Core modules should remain modular and focused on their respective responsibilities.
-
-Applications should import only the services they require.
+Core modules should remain modular and focused on their respective responsibilities. Applications should import only the services they require.
 
 ### Public Entry Points
 
-The `core/public/` directory provides selective entry points for shared Core functionality.
-
-The aggregate entry point is:
-
-`core/index.js`
+The `core/public/` directory provides selective entry points for shared Core functionality. The aggregate entry point is `core/index.js`.
 
 Use documented exports and verify the actual implementation before integrating a module.
 
@@ -136,35 +132,23 @@ Its responsibilities include:
 - Configuration validation.
 - Configuration utilities.
 
-Shared configuration should not be unnecessarily duplicated across application repositories.
-
-Private keys, seed phrases, passwords, and other secrets must never be stored in public configuration files.
-
-ABI definitions belong in JavaScript modules rather than JSON configuration.
+Shared configuration should not be unnecessarily duplicated across application repositories. Private keys, seed phrases, passwords, and other secrets must never be stored in public configuration files. ABI definitions belong in JavaScript modules rather than JSON configuration.
 
 ## Shared Components and Styles
 
-The `components/` directory contains reusable interface components.
+The `components/` directory contains reusable interface components. The `css/` directory contains shared stylesheets. The `assets/images/` directory contains shared image resources.
 
-The `css/` directory contains shared stylesheets.
-
-The `assets/images/` directory contains shared image resources.
-
-Shared components and styles should be reused when their implementations support the target application.
-
-Application-specific presentation and business logic should remain in their respective application repositories unless they are suitable for wider reuse.
+Shared components and styles should be reused when their implementations support the target application. Application-specific presentation and business logic should remain in their respective application repositories unless they are suitable for wider reuse.
 
 ## Developer Tools
 
-The `tools/` directory contains development utilities and diagnostic resources.
-
-The `tools/diagnostics/` directory is intended for system and integration diagnostics.
+The `tools/` directory contains development utilities and diagnostic resources. The current system diagnostic is located at `tools/diagnostics/system-diagnostic.js`.
 
 Diagnostic results must reflect tests that have actually been executed.
 
 ## SDK
 
-The `sdk/` directory is reserved for shared SDK resources and integration interfaces.
+The `sdk/` directory is reserved for shared SDK resources and integration interfaces. It currently contains documentation only; no SDK package, client, or public SDK API is implemented.
 
 Only documented and implemented APIs should be treated as available for external applications.
 
@@ -265,9 +249,7 @@ Read the development documentation before creating or modifying shared modules.
 
 josjis-code is maintained as shared infrastructure for the JosJis ecosystem.
 
-Repository access and contribution permissions are controlled by the repository owner.
-
-External contributions and code usage require appropriate authorization.
+Repository access and contribution permissions are controlled by the repository owner. External contributions and code usage require appropriate authorization.
 
 Submitting code does not automatically grant ownership or licensing rights over the project.
 
