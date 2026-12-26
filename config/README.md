@@ -124,6 +124,7 @@ Keep validation rules in the relevant validator rather than duplicating them acr
 - Treat remote configuration as untrusted input until validation succeeds.
 - Reject unsupported or malformed values instead of silently accepting them.
 - Validate mixed-case Ethereum addresses against EIP-55; uniformly lowercase or uppercase hexadecimal addresses are also accepted.
+- Mixed-case checksum validation uses native JavaScript BigInt support. If checksum calculation is unavailable in the runtime, validation fails closed rather than throwing an uncaught error.
 - Keep internal schema references local to the root schema. External references and unsupported JSON Schema keywords must be rejected.
 - Keep active configuration immutable after activation.
 - Do not log sensitive values.
