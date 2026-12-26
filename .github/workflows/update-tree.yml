@@ -1,0 +1,92 @@
+name: Update Repository Tree
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "TREE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-repository-tree
+  cancel-in-progress: true
+
+jobs:
+  update-tree:
+    name: Generate repository tree
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Generate TREE.md
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          ROOT = Path(".")
+          OUTPUT = ROOT / "TREE.md"
+          EXCLUDED_DIRS = {
+              ".git",
+              "node_modules",
+              ".next",
+              "dist",
+              "build",
+              "coverage",
+          }
+          EXCLUDED_FILES = {".DS_Store"}
+
+          def visible_entries(directory):
+              entries = []
+              for path in directory.iterdir():
+                  if path.is_dir() and path.name in EXCLUDED_DIRS:
+                      continue
+                  if path.is_file() and path.name in EXCLUDED_FILES:
+                      continue
+                  if path == OUTPUT:
+                      continue
+                  entries.append(path)
+              return sorted(entries, key=lambda item: (item.is_file(), item.name.lower()))
+
+          lines = [
+              "# Repository Tree",
+              "",
+              "Automatically generated from the repository contents.",
+              "",
+              "```text",
+              ".",
+          ]
+
+          def walk(directory, prefix=""):
+              entries = visible_entries(directory)
+              for index, path in enumerate(entries):
+                  is_last = index == len(entries) - 1
+                  connector = "`-- " if is_last else "|-- "
+                  lines.append(f"{prefix}{connector}{path.name}")
+                  if path.is_dir():
+                      extension = "    " if is_last else "|   "
+                      walk(path, prefix + extension)
+
+          walk(ROOT)
+          lines.extend(["```", ""])
+          OUTPUT.write_text("\n".join(lines), encoding="utf-8")
+          PY
+
+      - name: Commit updated tree
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: update repository tree"
+          file_pattern: TREE.md
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
