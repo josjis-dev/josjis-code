@@ -65,6 +65,7 @@ export function validateRPC(config) {
     const urls = new Set();
     const priorities = new Set();
     let enabledCount = 0;
+    let enabledIndex = 0;
 
     for (const endpoint of rpc.endpoints) {
         if (
@@ -101,20 +102,24 @@ export function validateRPC(config) {
 
         urls.add(normalizedUrl);
 
-        if (endpoint.enabled) {
-            enabledCount++;
+        if (
+            endpoint.priority !== undefined &&
+            !isPositiveInteger(endpoint.priority)
+        ) {
+            throw new Error("Invalid RPC endpoint priority.");
         }
 
-        if (endpoint.priority !== undefined) {
-            if (!isPositiveInteger(endpoint.priority)) {
-                throw new Error("Invalid RPC endpoint priority.");
+        if (endpoint.enabled) {
+            enabledCount++;
+
+            const effectivePriority = endpoint.priority ?? enabledIndex + 1;
+
+            if (priorities.has(effectivePriority)) {
+                throw new Error("Duplicate effective RPC endpoint priority.");
             }
 
-            if (priorities.has(endpoint.priority)) {
-                throw new Error("Duplicate RPC endpoint priority.");
-            }
-
-            priorities.add(endpoint.priority);
+            priorities.add(effectivePriority);
+            enabledIndex++;
         }
     }
 
