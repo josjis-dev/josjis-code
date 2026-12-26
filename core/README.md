@@ -1,6 +1,6 @@
 # josjis Core
 
-The `core/` directory contains the shared Web3 infrastructure used across the JosJis ecosystem. The implementation is ported from the production Core modules in `josjis-dev/josjis` and adapted to the root-level layout of `josjis-code`.
+The `core/` directory contains the shared Web3 infrastructure used across the JosJis ecosystem. The implementation is adapted to the root-level layout of `josjis-code`.
 
 ## Architecture
 
@@ -40,6 +40,7 @@ core/
 ├── transaction-manager.js
 ├── wallet-manager.js
 ├── public/
+│   ├── README.md
 │   ├── appkit.js
 │   ├── data.js
 │   ├── error.js
@@ -49,6 +50,7 @@ core/
 │   ├── transaction.js
 │   └── wallet.js
 ├── registry/
+│   ├── README.md
 │   ├── abi-registry.js
 │   ├── explorer.js
 │   ├── network-registry.js
@@ -57,12 +59,22 @@ core/
 │   ├── token-registry.js
 │   └── validators.js
 ├── error/
+│   ├── README.md
 │   ├── error-classifier.js
 │   ├── error-constants.js
 │   ├── error-logger.js
 │   ├── error-normalizer.js
 │   └── runtime-error-monitor.js
+├── rpc/
+│   └── README.md
+├── token/
+│   └── README.md
+├── data/
+│   └── README.md
+├── wallet/
+│   └── README.md
 └── transaction/
+    ├── README.md
     ├── approval-manager.js
     ├── diagnostics.js
     ├── explorer-helper.js
@@ -73,6 +85,8 @@ core/
     ├── transaction-monitor.js
     └── validator.js
 ```
+
+The `rpc/`, `token/`, `data/`, and `wallet/` directories currently contain documentation placeholders. Their active implementations remain in the corresponding parent-level manager modules. Add focused files only when a separate implementation is justified.
 
 ## Public API
 
