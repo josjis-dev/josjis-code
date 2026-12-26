@@ -25,20 +25,12 @@
  * ============================================================
  */
 
-// ------------------------------------------------------------
-// Imports
-// ------------------------------------------------------------
-
 import {
   createElement,
   createLink,
   createComponentRoot,
   mountComponent
 } from "./components.js";
-
-// ------------------------------------------------------------
-// Private Functions
-// ------------------------------------------------------------
 
 function normalizeLinks(links) {
   if (!Array.isArray(links)) {
@@ -52,10 +44,6 @@ function normalizeLinks(links) {
     item.href.trim() !== ""
   );
 }
-
-// ------------------------------------------------------------
-// Public Functions
-// ------------------------------------------------------------
 
 export function createFooter(options = {}) {
   const {
@@ -125,7 +113,7 @@ export function createFooter(options = {}) {
     : new Date().getFullYear();
 
   const notice = copyrightText ||
-    \`© \${year} \${brandLabel}. All rights reserved.\`;
+    `© ${year} ${brandLabel}. All rights reserved.`;
 
   container.appendChild(content);
 
@@ -150,9 +138,5 @@ export function mountFooter(target, options = {}) {
     }
   );
 }
-
-// ------------------------------------------------------------
-// Default Export
-// ------------------------------------------------------------
 
 export default createFooter;
