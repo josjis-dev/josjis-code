@@ -83,7 +83,10 @@ function extractExecutableInlineScripts(html, file) {
     if (failure) failures.push(failure);
   }
 
-  return failures;
+  return {
+    failures,
+    count: scriptIndex
+  };
 }
 
 const jsFiles = (await collectFiles(ROOT, ".js")).sort();
@@ -106,8 +109,8 @@ for (const file of htmlFiles) {
     path.relative(ROOT, file)
   );
 
-  inlineScriptCount += inlineScripts.length;
-  failures.push(...inlineScripts);
+  inlineScriptCount += inlineScripts.count;
+  failures.push(...inlineScripts.failures);
 }
 
 for (const failure of failures) {
