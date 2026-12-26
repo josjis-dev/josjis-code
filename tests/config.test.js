@@ -71,3 +71,34 @@ test("configuration validation rejects insecure ecosystem URLs", () => {
     () => validateConfig(invalidConfig, version)
   );
 });
+
+
+test("RPC validation rejects retry attempts above the runtime limit", () => {
+  const invalidConfig = structuredClone(config);
+  invalidConfig.rpc.retryAttempts = 6;
+
+  assert.throws(
+    () => validateConfig(invalidConfig, version),
+    /retryAttempts|RPC/i
+  );
+});
+
+test("RPC validation rejects zero health intervals and failure thresholds", () => {
+  for (const key of ["healthCheckInterval", "failureThreshold", "cooldownPeriod"]) {
+    const invalidConfig = structuredClone(config);
+    invalidConfig.rpc[key] = 0;
+
+    assert.throws(
+      () => validateConfig(invalidConfig, version),
+      /RPC/i
+    );
+  }
+});
+
+test("RPC validation accepts zero retry delay and the runtime retry limit", () => {
+  const validConfig = structuredClone(config);
+  validConfig.rpc.retryAttempts = 5;
+  validConfig.rpc.retryDelay = 0;
+
+  assert.equal(validateConfig(validConfig, version), true);
+});
