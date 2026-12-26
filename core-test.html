@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Runtime verification for the josjis-code Core modules.">
+  <title>josjis Core Test</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #e5edf8;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 15% 0%, #172b45 0, transparent 34rem), #0b1220; }
+    .shell { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 42px 0 64px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #91a5bf; font-size: 13px; }
+    .brand { color: #b8d6ff; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 34px 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -.045em; }
+    .intro { max-width: 680px; margin: 0; color: #9fb0c6; line-height: 1.7; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 18px; }
+    button { border: 0; border-radius: 10px; padding: 12px 18px; background: #8dc2ff; color: #081525; font: inherit; font-weight: 750; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .timestamp { color: #8295ad; font-size: 12px; }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+    .metric, .panel, .test { border: 1px solid #26364b; background: rgba(17, 28, 44, .88); border-radius: 14px; }
+    .metric { padding: 17px; }
+    .metric span { display: block; color: #8fa2ba; font-size: 12px; }
+    .metric strong { display: block; margin-top: 7px; font-size: 27px; font-variant-numeric: tabular-nums; }
+    .panel { padding: 20px; margin-top: 16px; }
+    h2 { margin: 0 0 14px; font-size: 17px; }
+    .tests { display: grid; gap: 10px; }
+    .test { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 15px 16px; }
+    .test strong { display: block; font-size: 14px; }
+    .test p { margin: 5px 0 0; color: #91a4bc; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .status { min-width: 76px; text-align: center; border-radius: 999px; padding: 6px 9px; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .pass { color: #8be0b2; background: #123528; }
+    .fail { color: #ffaaa8; background: #482323; }
+    .running { color: #f4d48b; background: #42351c; }
+    .skip { color: #aebed1; background: #29384b; }
+    .note { color: #91a4bc; font-size: 12px; line-height: 1.65; }
+    details { margin-top: 14px; }
+    summary { color: #b6c9e0; cursor: pointer; font-size: 13px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #b8c8dc; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    footer { margin-top: 28px; color: #71849d; font-size: 12px; }
+    a { color: #9bcaff; }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 22px, 1040px); padding-top: 25px; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .test { grid-template-columns: 1fr; }
+      .status { justify-self: start; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button { transition: transform .15s ease, filter .15s ease; }
+      button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <span class="brand">josjis / developer tools</span>
+      <span>Core runtime verification</span>
+    </div>
+
+    <h1>Core Test</h1>
+    <p class="intro">Check that the shared Core entry points load correctly, expose their expected public APIs, and can read the central application configuration. This page does not connect a wallet or send blockchain transactions.</p>
+
+    <div class="toolbar">
+      <button id="run-tests" type="button">Run Core Tests</button>
+      <span class="timestamp" id="run-state" aria-live="polite">Ready to run</span>
+    </div>
+
+    <section class="summary" aria-label="Test summary">
+      <div class="metric"><span>Total checks</span><strong id="total-count">0</strong></div>
+      <div class="metric"><span>Passed</span><strong id="pass-count">0</strong></div>
+      <div class="metric"><span>Failed</span><strong id="fail-count">0</strong></div>
+      <div class="metric"><span>Duration</span><strong id="duration">—</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Test results</h2>
+      <div class="tests" id="test-results" aria-live="polite">
+        <div class="test"><div><strong>Waiting for test run</strong><p>Press Run Core Tests to begin.</p></div><span class="status skip">READY</span></div>
+      </div>
+      <details>
+        <summary>Diagnostic JSON</summary>
+        <pre id="diagnostic-json">No diagnostic report yet.</pre>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2>Not covered by automatic tests</h2>
+      <p class="note">Wallet approval, account switching, signing, transaction submission, live RPC failover, and AppKit modal behavior require an interactive browser session and, where applicable, a connected test wallet. They are intentionally not triggered by this page.</p>
+      <p class="note">A PASS confirms only the check shown. It is not a guarantee that every production workflow is working.</p>
+    </section>
+
+    <footer>josjis-code · Core diagnostics · <a href="./">Repository home</a></footer>
+  </main>
+
+  <script type="module">
+    import { runSystemDiagnostic } from "./tools/diagnostics/system-diagnostic.js";
+
+    const button = document.getElementById("run-tests");
+    const resultsElement = document.getElementById("test-results");
+    const runState = document.getElementById("run-state");
+    const jsonElement = document.getElementById("diagnostic-json");
+
+    const checks = [
+      {
+        name: "Registry public entry",
+        path: "./core/public/registry.js",
+        namespace: "Registry",
+        required: ["NETWORK", "CONTRACTS", "getContract", "getContractAddress", "getAllContracts"]
+      },
+      {
+        name: "RPC public entry",
+        path: "./core/public/rpc.js",
+        namespace: "RPC",
+        required: ["getProvider", "getActiveRPC", "getRPCList", "checkRPC", "getRPCHealth"]
+      },
+      {
+        name: "Wallet public entry",
+        path: "./core/public/wallet.js",
+        namespace: "Wallet",
+        required: ["getWalletState", "getAddress", "isConnected", "getSessionSnapshot", "subscribeState"]
+      },
+      {
+        name: "Token public entry",
+        path: "./core/public/token.js",
+        namespace: "Token",
+        required: ["getSupportedAssetNames", "getTokenDetails", "getNativeBalance", "getTokenBalance", "getAllBalances"]
+      },
+      {
+        name: "Data public entry",
+        path: "./core/public/data.js",
+        namespace: "Data",
+        required: ["loadWalletData", "loadTokenDetails", "loadDashboardData", "getCachedData", "clearDataCache"]
+      },
+      {
+        name: "Transaction public entry",
+        path: "./core/public/transaction.js",
+        namespace: "Transaction",
+        required: ["checkAllowance", "waitForTransaction"]
+      },
+      {
+        name: "Error public entry",
+        path: "./core/public/error.js",
+        namespace: "Error",
+        required: ["classifyError", "normalizeError", "handleError", "getErrorHistory"]
+      }
+    ];
+
+    function createRow(result) {
+      const row = document.createElement("article");
+      row.className = "test";
+
+      const content = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = result.name;
+      const message = document.createElement("p");
+      message.textContent = result.message;
+      content.append(title, message);
+
+      const badge = document.createElement("span");
+      badge.className = "status " + (result.status === "pass" ? "pass" : result.status === "fail" ? "fail" : "skip");
+      badge.textContent = result.status.toUpperCase();
+
+      row.append(content, badge);
+      return row;
+    }
+
+    function renderResults(results) {
+      resultsElement.replaceChildren(...results.map(createRow));
+      const passed = results.filter(item => item.status === "pass").length;
+      const failed = results.filter(item => item.status === "fail").length;
+      document.getElementById("total-count").textContent = String(results.length);
+      document.getElementById("pass-count").textContent = String(passed);
+      document.getElementById("fail-count").textContent = String(failed);
+      return { passed, failed };
+    }
+
+    async function runCoreTests() {
+      button.disabled = true;
+      runState.textContent = "Running checks…";
+      const startedAt = performance.now();
+      const results = [];
+
+      for (const check of checks) {
+        try {
+          const module = await import(check.path);
+          const namespace = module[check.namespace];
+
+          if (!namespace || typeof namespace !== "object") {
+            throw new Error("Expected namespace export is missing.");
+          }
+
+          const missing = check.required.filter(key => !(key in namespace));
+          if (missing.length) {
+            throw new Error("Missing public exports: " + missing.join(", "));
+          }
+
+          results.push({
+            name: check.name,
+            status: "pass",
+            message: "Module loaded and all " + check.required.length + " required exports are available."
+          });
+        } catch (error) {
+          results.push({
+            name: check.name,
+            status: "fail",
+            message: error instanceof Error ? error.message : String(error)
+          });
+        }
+        renderResults(results);
+      }
+
+      try {
+        const configModule = await import("./config/config-loader.js");
+        await configModule.configReady;
+        const config = configModule.getConfig();
+        const version = configModule.getConfigVersion();
+
+        if (!config || typeof config !== "object" || !version || typeof version !== "object") {
+          throw new Error("Configuration or version data is unavailable.");
+        }
+
+        results.push({
+          name: "Central configuration",
+          status: "pass",
+          message: "Configuration loaded and validated. Config version: " + (version.configVersion || "available") + "."
+        });
+      } catch (error) {
+        results.push({
+          name: "Central configuration",
+          status: "fail",
+          message: error instanceof Error ? error.message : String(error)
+        });
+      }
+
+      try {
+        const report = await runSystemDiagnostic({ application: "josjis-code Core Test" });
+        const failures = report.results.filter(item => item.status === "fail");
+        results.push({
+          name: "Browser runtime diagnostics",
+          status: failures.length ? "fail" : "pass",
+          message: report.summary.pass + " passed, " + report.summary.warning + " warnings, " + report.summary.fail + " failed."
+        });
+        jsonElement.textContent = JSON.stringify({
+          application: report.application,
+          diagnosticVersion: report.diagnosticVersion,
+          startedAt: report.startedAt,
+          completedAt: report.completedAt,
+          durationMs: report.durationMs,
+          summary: report.summary,
+          results: report.results
+        }, null, 2);
+      } catch (error) {
+        results.push({
+          name: "Browser runtime diagnostics",
+          status: "fail",
+          message: error instanceof Error ? error.message : String(error)
+        });
+      }
+
+      const summary = renderResults(results);
+      const duration = Math.round(performance.now() - startedAt);
+      document.getElementById("duration").textContent = duration + " ms";
+      runState.textContent = summary.failed === 0
+        ? "Completed · all executed checks passed"
+        : "Completed · " + summary.failed + " check(s) failed";
+      button.disabled = false;
+    }
+
+    button.addEventListener("click", () => {
+      runCoreTests().catch(error => {
+        runState.textContent = "Test runner error";
+        resultsElement.replaceChildren(createRow({
+          name: "Test runner",
+          status: "fail",
+          message: error instanceof Error ? error.message : String(error)
+        }));
+        button.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
