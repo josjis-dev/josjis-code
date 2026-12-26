@@ -180,7 +180,7 @@ The pipeline runs:
 
 GitHub Actions runs the same pipeline for pull requests and pushes to `main`. The workflow is separate from the repository-tree generator.
 
-Shared DOM components reject inline event-handler attributes, iframe srcdoc, non-string URL attribute values, and executable URL schemes in URL-bearing attributes. The asset checker covers quoted and unquoted HTML URL attributes, `srcset` candidates, and CSS `url()` and `@import` references. These checks are automated safeguards, not a complete security audit or a substitute for browser-based wallet, transaction, live RPC failover, or production-load testing. The existing browser diagnostics remain available:
+Shared DOM components reject active document elements, inline event-handler attributes, iframe srcdoc, non-string URL attribute values, and executable URL schemes in URL-bearing attributes. The asset checker covers quoted and unquoted HTML URL attributes, `srcset` candidates, and CSS `url()` and `@import` references. These checks are automated safeguards, not a complete security audit or a substitute for browser-based wallet, transaction, live RPC failover, or production-load testing. The existing browser diagnostics remain available:
 
 - [Core Test](https://code.josjis.dev/core-test.html)
 - [Core Integration Test](https://code.josjis.dev/core-integration-test.html)
