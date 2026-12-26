@@ -27,15 +27,7 @@
  * ============================================================
  */
 
-// ------------------------------------------------------------
-// Constants
-// ------------------------------------------------------------
-
 const DEFAULT_COMPONENT_CLASS = "jj-ui";
-
-// ------------------------------------------------------------
-// Private Functions
-// ------------------------------------------------------------
 
 function assertDocument() {
   if (typeof document === "undefined") {
@@ -60,10 +52,6 @@ function appendValue(parent, value) {
 
   parent.appendChild(document.createTextNode(String(value)));
 }
-
-// ------------------------------------------------------------
-// Public Functions
-// ------------------------------------------------------------
 
 export function createElement(tagName, options = {}) {
   assertDocument();
@@ -178,7 +166,7 @@ export function resolveTarget(target) {
 
     if (!element) {
       throw new Error(
-        \`Mount target not found: \${target}\`
+        `Mount target not found: ${target}`
       );
     }
 

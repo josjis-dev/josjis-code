@@ -27,15 +27,7 @@
  * ============================================================
  */
 
-// ------------------------------------------------------------
-// Constants
-// ------------------------------------------------------------
-
 const DIAGNOSTIC_VERSION = "1.0.0";
-
-// ------------------------------------------------------------
-// Private Functions
-// ------------------------------------------------------------
 
 function createResult(
   name,
@@ -125,10 +117,6 @@ function summarize(results) {
     }
   );
 }
-
-// ------------------------------------------------------------
-// Public Functions
-// ------------------------------------------------------------
 
 export async function runSystemDiagnostic(options = {}) {
   const startedAt = Date.now();
@@ -260,7 +248,7 @@ export function renderDiagnosticReport(target, report) {
   const summary = document.createElement("p");
 
   summary.textContent =
-    \`Pass: \${report.summary.pass} · Warning: \${report.summary.warning} · Fail: \${report.summary.fail}\`;
+    `Pass: ${report.summary.pass} · Warning: ${report.summary.warning} · Fail: ${report.summary.fail}`;
 
   container.appendChild(summary);
 
@@ -274,7 +262,7 @@ export function renderDiagnosticReport(target, report) {
     const label = document.createElement("strong");
 
     label.textContent =
-      \`\${result.status.toUpperCase()}: \${result.name} — \`;
+      `${result.status.toUpperCase()}: ${result.name} — `;
 
     item.appendChild(label);
 
@@ -292,9 +280,5 @@ export function renderDiagnosticReport(target, report) {
 
   return container;
 }
-
-// ------------------------------------------------------------
-// Default Export
-// ------------------------------------------------------------
 
 export default runSystemDiagnostic;
