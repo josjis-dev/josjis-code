@@ -236,11 +236,18 @@ function valuesEqual(valueA, valueB) {
 
 function validateSchemaDefinition(
     schema,
-    path = "$schema"
+    path = "$schema",
+    ancestors = new WeakSet()
 ) {
     if (!isPlainObject(schema)) {
         schemaError(path, "Invalid schema definition.");
     }
+
+    if (ancestors.has(schema)) {
+        schemaError(path, "Circular schema definition detected.");
+    }
+
+    ancestors.add(schema);
 
     for (const key of Object.keys(schema)) {
         if (!SUPPORTED_SCHEMA_KEYWORDS.has(key)) {
@@ -372,7 +379,8 @@ function validateSchemaDefinition(
             !schema.required.every(
                 (item) =>
                     typeof item === "string" &&
-                    item.length > 0
+                    item.trim().length > 0 &&
+                    !["__proto__", "prototype", "constructor"].includes(item)
             ) ||
             new Set(schema.required).size !== schema.required.length
         ) {
@@ -558,6 +566,8 @@ function validateSchemaDefinition(
             "Unsupported schema reference."
         );
     }
+
+    ancestors.delete(schema);
 }
 
 function validateSchemaReferences(
