@@ -37,6 +37,14 @@ const URL_ATTRIBUTES = new Set([
   "cite",
   "xlink:href"
 ]);
+const BLOCKED_ELEMENT_NAMES = new Set([
+  "script",
+  "iframe",
+  "object",
+  "embed",
+  "base",
+  "meta"
+]);
 const SAFE_URL_PROTOCOLS = new Set([
   "http:",
   "https:",
@@ -133,7 +141,15 @@ export function createElement(tagName, options = {}) {
     throw new TypeError("A valid element tag name is required.");
   }
 
-  const element = document.createElement(tagName);
+  const normalizedTagName = tagName.toLowerCase();
+
+  if (BLOCKED_ELEMENT_NAMES.has(normalizedTagName)) {
+    throw new TypeError(
+      `The ${tagName} element is not supported for security reasons.`
+    );
+  }
+
+  const element = document.createElement(normalizedTagName);
 
   const {
     className,
