@@ -174,13 +174,13 @@ The pipeline runs:
 |---|---|---|
 | JavaScript syntax | `npm run check:syntax` | Parses every repository JavaScript file with Node.js |
 | Local imports | `npm run check:imports` | Checks relative static and literal dynamic imports for missing local files |
-| Local assets | `npm run check:assets` | Checks local HTML and CSS asset references |
+| Local assets | `npm run check:assets` | Checks quoted and unquoted HTML URL attributes, `srcset` candidates, and CSS asset references |
 | Configuration | `npm run check:config` | Parses and validates the central configuration and version metadata |
-| Regression tests | `npm test` | Tests configuration validation, Core public API contracts, DOM attribute safety, and asset validation |
+| Regression tests | `npm test` | Tests configuration and RPC runtime limits, Core public API contracts, DOM attribute safety, and HTML/CSS asset validation |
 
 GitHub Actions runs the same pipeline for pull requests and pushes to `main`. The workflow is separate from the repository-tree generator.
 
-Shared DOM components reject inline event-handler attributes, iframe srcdoc, and executable URL schemes in URL-bearing attributes. These checks are automated safeguards, not a complete security audit or a substitute for browser-based wallet, transaction, live RPC failover, or production-load testing. The existing browser diagnostics remain available:
+Shared DOM components reject inline event-handler attributes, iframe srcdoc, non-string URL attribute values, and executable URL schemes in URL-bearing attributes. The asset checker covers quoted and unquoted HTML URL attributes, `srcset` candidates, and CSS `url()` and `@import` references. These checks are automated safeguards, not a complete security audit or a substitute for browser-based wallet, transaction, live RPC failover, or production-load testing. The existing browser diagnostics remain available:
 
 - [Core Test](https://code.josjis.dev/core-test.html)
 - [Core Integration Test](https://code.josjis.dev/core-integration-test.html)
