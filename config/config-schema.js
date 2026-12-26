@@ -149,7 +149,10 @@ export const CONFIG_SCHEMA = deepFreeze({
             {
                 name: stringSchema(),
                 description: stringSchema(),
-                environment: stringSchema(),
+                environment: {
+                    type: "string",
+                    enum: ["development", "staging", "production"]
+                },
                 tagline: stringSchema(),
 
                 websiteUrl: urlSchema(),
@@ -158,7 +161,10 @@ export const CONFIG_SCHEMA = deepFreeze({
                 liquidityUrl: urlSchema(),
 
                 defaultChainId: positiveIntegerSchema(),
-                defaultTokenSymbol: stringSchema()
+                defaultTokenSymbol: {
+                    type: "string",
+                    const: "JJS"
+                }
             }
         ),
 
@@ -217,31 +223,36 @@ export const CONFIG_SCHEMA = deepFreeze({
         rpc: objectSchema(
             ["timeout", "endpoints"],
             {
-                timeout: positiveIntegerSchema(),
+                timeout: positiveIntegerSchema({ maximum: 120000 }),
 
                 retryAttempts: {
                     type: "integer",
-                    minimum: 0
+                    minimum: 0,
+                    maximum: 10
                 },
 
                 retryDelay: {
                     type: "integer",
-                    minimum: 0
+                    minimum: 0,
+                    maximum: 300000
                 },
 
                 healthCheckInterval: {
                     type: "integer",
-                    minimum: 0
+                    minimum: 0,
+                    maximum: 3600000
                 },
 
                 failureThreshold: {
                     type: "integer",
-                    minimum: 0
+                    minimum: 0,
+                    maximum: 100
                 },
 
                 cooldownPeriod: {
                     type: "integer",
-                    minimum: 0
+                    minimum: 0,
+                    maximum: 3600000
                 },
 
                 endpoints: {
@@ -251,7 +262,7 @@ export const CONFIG_SCHEMA = deepFreeze({
                     items: objectSchema(
                         ["name", "url", "enabled"],
                         {
-                            name: stringSchema(),
+                            name: stringSchema({ maxLength: 64 }),
                             url: urlSchema(),
                             enabled: {
                                 type: "boolean"
@@ -316,18 +327,18 @@ export const CONFIG_SCHEMA = deepFreeze({
             {
                 contractAddress: contractAddressSchema(),
                 deploymentBlock: positiveIntegerSchema(),
-                autoRefresh: positiveIntegerSchema(),
-                logChunkSize: positiveIntegerSchema(),
-                eventScanOverlap: positiveIntegerSchema(),
-                eventScanConcurrency: positiveIntegerSchema(),
-                positionBatchSize: positiveIntegerSchema(),
-                cacheDuration: positiveIntegerSchema(),
+                autoRefresh: positiveIntegerSchema({ maximum: 3600000 }),
+                logChunkSize: positiveIntegerSchema({ maximum: 10000 }),
+                eventScanOverlap: positiveIntegerSchema({ maximum: 1000 }),
+                eventScanConcurrency: positiveIntegerSchema({ maximum: 20 }),
+                positionBatchSize: positiveIntegerSchema({ maximum: 100 }),
+                cacheDuration: positiveIntegerSchema({ maximum: 3600000 }),
 
                 transaction: objectSchema(
                     ["confirmations", "timeout"],
                     {
-                        confirmations: positiveIntegerSchema(),
-                        timeout: positiveIntegerSchema()
+                        confirmations: positiveIntegerSchema({ maximum: 100 }),
+                        timeout: positiveIntegerSchema({ maximum: 600000 })
                     }
                 )
             }
@@ -352,7 +363,7 @@ export const CONFIG_SCHEMA = deepFreeze({
                     pattern: "^0x[a-fA-F0-9]{64}$"
                 },
 
-                refreshInterval: positiveIntegerSchema(),
+                refreshInterval: positiveIntegerSchema({ maximum: 3600000 }),
 
                 poolKey: objectSchema(
                     [
