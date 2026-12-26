@@ -112,12 +112,15 @@ Automatically generated from the repository contents.
 |   |   `-- README.md
 |   `-- README.md
 |-- scripts
+|   |-- check-asset-references.js
 |   |-- check-js-syntax.js
 |   |-- check-local-imports.js
 |   `-- validate-config.js
 |-- sdk
 |   `-- README.md
 |-- tests
+|   |-- asset-references.test.js
+|   |-- components-security.test.js
 |   |-- config.test.js
 |   `-- core-public-api.test.js
 |-- tools
