@@ -464,7 +464,14 @@ export function getConnectionStatus() {
 // ============================================================
 
 export function getSessionSnapshot() {
-    return readAppKitSnapshot();
+    const snapshot = readAppKitSnapshot();
+
+    return {
+        ...snapshot,
+        state: snapshot.state
+            ? { ...snapshot.state }
+            : snapshot.state
+    };
 }
 
 // ============================================================
