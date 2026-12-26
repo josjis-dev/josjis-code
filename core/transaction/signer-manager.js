@@ -250,7 +250,26 @@ export async function getBrowserProvider() {
     }
 
     if (browserProviderPromise) {
-        return browserProviderPromise;
+        const pendingProvider = browserProviderPromise;
+        const instance = await pendingProvider;
+        const activeProvider = getWalletProvider();
+
+        if (
+            !activeProvider ||
+            browserProvider !== instance
+        ) {
+            throw new Error(
+                "Wallet provider changed during initialization."
+            );
+        }
+
+        assertWalletSession(
+            getSessionGeneration(),
+            initialAddress,
+            activeProvider
+        );
+
+        return instance;
     }
 
     const task = (async () => {
