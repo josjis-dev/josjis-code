@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Read-only load and resilience checks for josjis-code Core services.">
+  <title>josjis Core Stress Test</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #e5edf8;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 15% 0%, #172b45 0, transparent 34rem), #0b1220; }
+    .shell { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 42px 0 64px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #91a5bf; font-size: 13px; }
+    .brand { color: #b8d6ff; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 34px 0 8px; font-size: clamp(32px, 6vw, 52px); letter-spacing: -.045em; }
+    .intro { max-width: 720px; margin: 0; color: #9fb0c6; line-height: 1.7; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 18px; }
+    button, select { border: 0; border-radius: 10px; padding: 12px 16px; font: inherit; }
+    button { background: #8dc2ff; color: #081525; font-weight: 750; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    select { border: 1px solid #344a64; background: #142238; color: #e5edf8; }
+    .timestamp { color: #8295ad; font-size: 12px; }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+    .metric, .panel, .test { border: 1px solid #26364b; background: rgba(17, 28, 44, .88); border-radius: 14px; }
+    .metric { padding: 17px; }
+    .metric span { display: block; color: #8fa2ba; font-size: 12px; }
+    .metric strong { display: block; margin-top: 7px; font-size: 27px; font-variant-numeric: tabular-nums; }
+    .panel { padding: 20px; margin-top: 16px; }
+    h2 { margin: 0 0 14px; font-size: 17px; }
+    .tests { display: grid; gap: 10px; }
+    .test { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 15px 16px; }
+    .test strong { display: block; font-size: 14px; }
+    .test p { margin: 5px 0 0; color: #91a4bc; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .status { min-width: 76px; text-align: center; border-radius: 999px; padding: 6px 9px; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .pass { color: #8be0b2; background: #123528; }
+    .fail { color: #ffaaa8; background: #482323; }
+    .running { color: #f4d48b; background: #42351c; }
+    .skip { color: #aebed1; background: #29384b; }
+    .note { color: #91a4bc; font-size: 12px; line-height: 1.65; }
+    .output-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 10px; }
+    .secondary-button { padding: 9px 13px; background: #263b55; color: #d8e9ff; border: 1px solid #3b5675; font-size: 12px; }
+    .copy-state { color: #8fa2ba; font-size: 12px; }
+    details { margin-top: 14px; }
+    summary { color: #b6c9e0; cursor: pointer; font-size: 13px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #b8c8dc; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    footer { margin-top: 28px; color: #71849d; font-size: 12px; }
+    a { color: #9bcaff; }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 22px, 1040px); padding-top: 25px; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .test { grid-template-columns: 1fr; }
+      .status { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <span class="brand">josjis / developer tools</span>
+      <span>Core resilience verification</span>
+    </div>
+
+    <h1>Core Stress Test</h1>
+    <p class="intro">Run bounded, read-only checks against the shared Core services. This test measures repeated RPC reads, concurrent requests, token metadata, cache-copy isolation, input validation, and error classification. It does not connect a wallet or submit transactions.</p>
+
+    <div class="toolbar">
+      <label for="rounds">RPC rounds</label>
+      <select id="rounds">
+        <option value="1">1 round</option>
+        <option value="2" selected>2 rounds</option>
+        <option value="3">3 rounds</option>
+        <option value="4">4 rounds</option>
+        <option value="5">5 rounds</option>
+      </select>
+      <button id="run-tests" type="button">Run Stress Test</button>
+      <span class="timestamp" id="run-state" aria-live="polite">Ready to run</span>
+    </div>
+
+    <section class="summary" aria-label="Test summary">
+      <div class="metric"><span>Total checks</span><strong id="total-count">0</strong></div>
+      <div class="metric"><span>Passed</span><strong id="pass-count">0</strong></div>
+      <div class="metric"><span>Failed</span><strong id="fail-count">0</strong></div>
+      <div class="metric"><span>Duration</span><strong id="duration">—</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Stress test results</h2>
+      <div class="tests" id="test-results" aria-live="polite">
+        <div class="test"><div><strong>Waiting for test run</strong><p>Choose a bounded RPC round count and press Run Stress Test.</p></div><span class="status skip">READY</span></div>
+      </div>
+      <div class="output-actions">
+        <button class="secondary-button" id="copy-output" type="button">Copy Test Output</button>
+        <span class="copy-state" id="copy-state" role="status" aria-live="polite">Run the test to generate a report.</span>
+      </div>
+      <details>
+        <summary>Stress report JSON</summary>
+        <pre id="diagnostic-json">No stress report yet.</pre>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2>Safety and coverage</h2>
+      <p class="note">All blockchain operations are public read calls. No wallet connection, signing, approval, transaction, cache clearing, RPC endpoint mutation, or forced failure is performed. Concurrent RPC load is capped at three requests per round and five rounds per run.</p>
+      <p class="note">This page checks normal-operation resilience. It does not prove failover under a real provider outage, timeout recovery, or production capacity limits. Those require isolated test providers and controlled fault injection.</p>
+    </section>
+
+    <footer>josjis-code · Core diagnostics · <a href="./core-test.html">Core Test</a> · <a href="./core-integration-test.html">Core Integration Test</a> · <a href="./">Repository home</a></footer>
+  </main>
+
+  <script type="module">
+    const runButton = document.getElementById("run-tests");
+    const copyButton = document.getElementById("copy-output");
+    const copyState = document.getElementById("copy-state");
+    const runState = document.getElementById("run-state");
+    const resultsElement = document.getElementById("test-results");
+    const jsonElement = document.getElementById("diagnostic-json");
+    let latestOutput = "";
+
+    function messageOf(error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+
+    function addResult(results, name, status, message, details = null) {
+      results.push({ name, status, message, ...(details === null ? {} : { details }) });
+      renderResults(results);
+    }
+
+    function createRow(result) {
+      const row = document.createElement("article");
+      row.className = "test";
+      const content = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = result.name;
+      const description = document.createElement("p");
+      description.textContent = result.message;
+      content.append(title, description);
+      const badge = document.createElement("span");
+      badge.className = "status " + result.status;
+      badge.textContent = result.status.toUpperCase();
+      row.append(content, badge);
+      return row;
+    }
+
+    function renderResults(results) {
+      resultsElement.replaceChildren(...results.map(createRow));
+      const passed = results.filter(item => item.status === "pass").length;
+      const failed = results.filter(item => item.status === "fail").length;
+      document.getElementById("total-count").textContent = String(results.length);
+      document.getElementById("pass-count").textContent = String(passed);
+      document.getElementById("fail-count").textContent = String(failed);
+      return { passed, failed };
+    }
+
+    async function check(results, name, operation) {
+      try {
+        const details = await operation();
+        addResult(results, name, "pass", "Completed successfully.", details);
+      } catch (error) {
+        addResult(results, name, "fail", messageOf(error));
+      }
+    }
+
+    async function copyOutput() {
+      if (!latestOutput) {
+        copyState.textContent = "No report is available yet. Run the stress test first.";
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(latestOutput);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = latestOutput;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Clipboard access is unavailable.");
+        }
+        copyState.textContent = "Stress test report copied.";
+      } catch (error) {
+        copyState.textContent = "Copy failed: " + messageOf(error);
+      }
+    }
+
+    async function runStressTest() {
+      runButton.disabled = true;
+      copyState.textContent = "Test running…";
+      runState.textContent = "Running bounded checks…";
+      latestOutput = "";
+      jsonElement.textContent = "Test running…";
+      const startedAt = performance.now();
+      const results = [];
+      const rounds = Math.min(5, Math.max(1, Number(document.getElementById("rounds").value) || 2));
+      let rpcModule;
+      let tokenModule;
+      let dataModule;
+      let errorModule;
+      let configModule;
+
+      await check(results, "Central configuration", async () => {
+        configModule = await import("./config/config-loader.js");
+        await configModule.configReady;
+        const config = configModule.getConfig();
+        const version = configModule.getConfigVersion();
+        if (!config?.network || !Number.isSafeInteger(Number(config.network.chainId))) {
+          throw new Error("Validated network configuration is unavailable.");
+        }
+        return { network: config.network.name, chainId: Number(config.network.chainId), configVersion: version?.configVersion ?? null };
+      });
+
+      await check(results, "Core public service imports", async () => {
+        [rpcModule, tokenModule, dataModule, errorModule] = await Promise.all([
+          import("./core/public/rpc.js"),
+          import("./core/public/token.js"),
+          import("./core/public/data.js"),
+          import("./core/public/error.js")
+        ]);
+        if (!rpcModule.RPC || !tokenModule.Token || !dataModule.Data || !errorModule.Error) {
+          throw new Error("One or more Core public namespaces are unavailable.");
+        }
+        return { namespaces: ["RPC", "Token", "Data", "Error"] };
+      });
+
+      if (rpcModule?.RPC) {
+        await check(results, "RPC endpoint health snapshot", async () => {
+          const endpoints = rpcModule.RPC.getRPCHealth();
+          if (!Array.isArray(endpoints) || endpoints.length === 0) {
+            throw new Error("No configured RPC endpoint health data is available.");
+          }
+          return {
+            endpointCount: endpoints.length,
+            activeEndpoints: endpoints.filter(item => item.active).map(item => item.name),
+            healthyEndpoints: endpoints.filter(item => item.healthy === true).length
+          };
+        });
+
+        await check(results, "Concurrent RPC read load", async () => {
+          const tasks = [];
+          for (let round = 0; round < rounds; round++) {
+            for (let slot = 0; slot < 3; slot++) {
+              tasks.push(rpcModule.RPC.rpcRequest(async provider => {
+                const network = await provider.getNetwork();
+                return { chainId: Number(network.chainId), round: round + 1, request: slot + 1 };
+              }));
+            }
+          }
+          const started = performance.now();
+          const settled = await Promise.allSettled(tasks);
+          const fulfilled = settled.filter(item => item.status === "fulfilled");
+          const rejected = settled.filter(item => item.status === "rejected");
+          const expectedChainId = Number(configModule.getConfig().network.chainId);
+          const wrongNetwork = fulfilled.filter(item => item.value.chainId !== expectedChainId);
+          if (rejected.length || wrongNetwork.length) {
+            throw new Error(rejected.length + " request(s) rejected; " + wrongNetwork.length + " response(s) returned an unexpected chain ID.");
+          }
+          return {
+            requests: tasks.length,
+            passed: fulfilled.length,
+            failed: rejected.length,
+            chainId: expectedChainId,
+            elapsedMs: Math.round(performance.now() - started)
+          };
+        });
+      }
+
+      if (tokenModule?.Token) {
+        await check(results, "Token metadata read consistency", async () => {
+          const names = tokenModule.Token.getSupportedAssetNames();
+          if (!Array.isArray(names) || names.length === 0) throw new Error("No supported assets are registered.");
+          const metadata = await Promise.all(names.map(name => tokenModule.Token.getTokenDetails(name)));
+          const mismatches = metadata.filter((item, index) => !item || item.symbol !== names[index]);
+          if (mismatches.length) throw new Error("Token metadata returned missing or mismatched symbols.");
+          return { assets: names, metadataCount: metadata.length };
+        });
+
+        await check(results, "JJS total supply read", async () => {
+          const supply = await tokenModule.Token.getTotalSupply("JJS");
+          if (typeof supply?.raw !== "bigint" || typeof supply.formatted !== "string") {
+            throw new Error("JJS total supply did not return the expected BigInt and formatted value.");
+          }
+          return { symbol: supply.symbol, formatted: supply.formatted, rawType: typeof supply.raw };
+        });
+
+        await check(results, "Invalid wallet input rejection", async () => {
+          let rejected = false;
+          try {
+            await tokenModule.Token.getNativeBalance("invalid-address");
+          } catch {
+            rejected = true;
+          }
+          if (!rejected) throw new Error("Invalid wallet address was not rejected.");
+          return { invalidAddressRejected: true, networkRequestExpected: false };
+        });
+
+        await check(results, "Unknown token rejection", async () => {
+          let rejected = false;
+          try {
+            await tokenModule.Token.getTokenDetails("JOSJIS_UNKNOWN_TEST_TOKEN");
+          } catch {
+            rejected = true;
+          }
+          if (!rejected) throw new Error("Unknown token identifier was not rejected.");
+          return { unknownTokenRejected: true };
+        });
+      }
+
+      if (dataModule?.Data) {
+        await check(results, "Cache snapshot isolation", async () => {
+          const first = dataModule.Data.getCachedData();
+          if (!first || typeof first !== "object" || Array.isArray(first)) {
+            throw new Error("Data Manager returned an invalid cache snapshot.");
+          }
+          first.__stressTestMutation = true;
+          const second = dataModule.Data.getCachedData();
+          if (second.__stressTestMutation === true) {
+            throw new Error("Mutating a cache snapshot changed the internal cache.");
+          }
+          return { snapshotIsolated: true, cacheWasNotCleared: true };
+        });
+      }
+
+      if (errorModule?.Error) {
+        await check(results, "Error classification and normalization", async () => {
+          const error = new Error("RPC request timed out");
+          error.code = "TIMEOUT";
+          const type = errorModule.Error.classifyError(error);
+          const normalized = errorModule.Error.normalizeError(error);
+          if (typeof type !== "string" || normalized?.type !== type || typeof normalized.message !== "string") {
+            throw new Error("Error classification or normalization returned an invalid result.");
+          }
+          return { classifiedType: type, normalizedMessageAvailable: true };
+        });
+      }
+
+      const durationMs = Math.round(performance.now() - startedAt);
+      const summary = {
+        total: results.length,
+        passed: results.filter(item => item.status === "pass").length,
+        failed: results.filter(item => item.status === "fail").length
+      };
+      const report = {
+        application: "josjis-code Core Stress Test",
+        completedAt: new Date().toISOString(),
+        durationMs,
+        network: configModule?.getConfig?.()?.network?.name ?? null,
+        parameters: { rpcRounds: rounds, concurrentRequestsPerRound: 3, maxConcurrentRequests: rounds * 3 },
+        summary,
+        checks: results,
+        safety: {
+          readOnly: true,
+          walletConnection: false,
+          transactionSubmission: false,
+          cacheCleared: false,
+          rpcConfigurationMutated: false,
+          faultInjection: false
+        }
+      };
+
+      latestOutput = JSON.stringify(report, (_key, value) =>
+        typeof value === "bigint" ? value.toString() : value, 2);
+      jsonElement.textContent = latestOutput;
+      document.getElementById("duration").textContent = durationMs + " ms";
+      runState.textContent = summary.failed === 0
+        ? "Completed · all executed checks passed"
+        : "Completed · " + summary.failed + " check(s) failed";
+      copyState.textContent = "Copy the complete stress report as JSON.";
+      runButton.disabled = false;
+    }
+
+    copyButton.addEventListener("click", copyOutput);
+    runButton.addEventListener("click", () => {
+      runStressTest().catch(error => {
+        runState.textContent = "Test runner error";
+        const result = [{ name: "Test runner", status: "fail", message: messageOf(error) }];
+        renderResults(result);
+        latestOutput = JSON.stringify({
+          application: "josjis-code Core Stress Test",
+          completedAt: new Date().toISOString(),
+          summary: { total: 1, passed: 0, failed: 1 },
+          checks: result
+        }, null, 2);
+        jsonElement.textContent = latestOutput;
+        runButton.disabled = false;
+        copyState.textContent = "Copy the test runner report as JSON.";
+      });
+    });
+  </script>
+</body>
+</html>
