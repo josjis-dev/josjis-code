@@ -234,10 +234,18 @@ function assertWalletSession(
 // ============================================================
 
 export async function getBrowserProvider() {
+    const initialAddress = validateWallet();
+
     if (
         browserProvider &&
         getWalletProvider()
     ) {
+        assertWalletSession(
+            getSessionGeneration(),
+            initialAddress,
+            getWalletProvider()
+        );
+
         return browserProvider;
     }
 
@@ -249,6 +257,16 @@ export async function getBrowserProvider() {
         const provider = await findWalletProvider();
 
         const generation = getSessionGeneration();
+        const expectedAddress = validateWallet();
+
+        if (
+            expectedAddress.toLowerCase() !==
+            initialAddress.toLowerCase()
+        ) {
+            throw new Error(
+                "Wallet account changed during provider initialization."
+            );
+        }
 
         if (
             !provider ||
@@ -296,6 +314,8 @@ export async function getBrowserProvider() {
 // ============================================================
 
 export async function getWalletSigner() {
+    validateWallet();
+
     if (signerPromise) {
         return signerPromise;
     }
