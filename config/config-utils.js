@@ -377,7 +377,11 @@ export function isValidAddress(address, allowZero = false) {
         return false;
     }
 
-    return hasValidAddressChecksum(address);
+    try {
+        return hasValidAddressChecksum(address);
+    } catch {
+        return false;
+    }
 }
 
 /**
