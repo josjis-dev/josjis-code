@@ -46,7 +46,7 @@
  * Application Modules
  *         |
  *         v
- * assets/js/core/index.js
+ * core/index.js
  *         |
  *         +---- appkit-manager.js
  *         +---- rpc-manager.js
