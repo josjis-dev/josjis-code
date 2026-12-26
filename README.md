@@ -27,6 +27,7 @@ Its main objectives are:
 josjis-code/
 ├── .github/
 │   └── workflows/
+│       ├── ci.yml
 │       └── update-tree.yml
 ├── assets/
 │   ├── README.md
@@ -81,6 +82,14 @@ josjis-code/
 │       ├── css-template.md
 │       ├── html-template.md
 │       └── javascript-template.md
+├── scripts/
+│   ├── check-js-syntax.js
+│   ├── check-local-imports.js
+│   └── validate-config.js
+├── tests/
+│   ├── config.test.js
+│   └── core-public-api.test.js
+├── package.json
 ├── sdk/
 │   └── README.md
 ├── tools/
@@ -146,6 +155,34 @@ The `tools/` directory contains development utilities and diagnostic resources. 
 
 Diagnostic results must reflect tests that have actually been executed.
 
+## Automated Quality Checks
+
+The repository includes a dependency-free Node.js quality-check suite. Node.js 22 or later is recommended.
+
+Run the complete local quality pipeline:
+
+```bash
+npm run ci
+```
+
+The pipeline runs:
+
+| Check | Command | Coverage |
+|---|---|---|
+| JavaScript syntax | `npm run check:syntax` | Parses every repository JavaScript file with Node.js |
+| Local imports | `npm run check:imports` | Checks relative static and literal dynamic imports for missing local files |
+| Configuration | `npm run check:config` | Parses and validates the central configuration and version metadata |
+| Regression tests | `npm test` | Tests configuration validation and Core public API contracts |
+
+GitHub Actions runs the same pipeline for pull requests and pushes to `main`. The workflow is separate from the repository-tree generator.
+
+These checks are automated safeguards, not a complete security audit or a substitute for browser-based wallet, transaction, live RPC failover, or production-load testing. The existing browser diagnostics remain available:
+
+- [Core Test](https://code.josjis.dev/core-test.html)
+- [Core Integration Test](https://code.josjis.dev/core-integration-test.html)
+- [Core Stress Test](https://code.josjis.dev/core-stress-test.html)
+
+
 ## SDK
 
 The `sdk/` directory is reserved for shared SDK resources and integration interfaces. It currently contains documentation only; no SDK package, client, or public SDK API is implemented.
@@ -186,7 +223,6 @@ josjis-code is intended to support shared infrastructure across the JosJis ecosy
 | josjis-app | [app.josjis.dev](https://app.josjis.dev/) | Application dashboard |
 | josjis-staking | [staking.josjis.dev](https://staking.josjis.dev/) | Staking platform |
 | josjis-liquidity | [liquidity.josjis.dev](https://liquidity.josjis.dev/) | Liquidity platform |
-| josjis-market | [market.josjis.dev](https://market.josjis.dev/) | Market platform |
 | josjis-wealth | [wealth.josjis.dev](https://wealth.josjis.dev/) | Digital asset wealth platform |
 | josjis-docs | [docs.josjis.dev](https://docs.josjis.dev/) | Documentation |
 

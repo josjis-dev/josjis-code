@@ -1,0 +1,12 @@
+{
+  "name": "josjis-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:syntax": "node scripts/check-js-syntax.js",
+    "check:imports": "node scripts/check-local-imports.js",
+    "check:config": "node scripts/validate-config.js",
+    "test": "node --test tests/*.test.js",
+    "ci": "npm run check:syntax && npm run check:imports && npm run check:config && npm test"
+  }
+}
