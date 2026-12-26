@@ -1,6 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
 const EXCLUDED_DIRECTORIES = new Set([
   ".git",
@@ -8,6 +8,14 @@ const EXCLUDED_DIRECTORIES = new Set([
   "coverage",
   "dist",
   "build"
+]);
+
+const HTML_URL_ATTRIBUTES = new Set([
+  "href",
+  "src",
+  "poster",
+  "action",
+  "formaction"
 ]);
 
 async function collectFiles(directory, extensions) {
@@ -31,26 +39,60 @@ async function collectFiles(directory, extensions) {
   return files;
 }
 
-function extractReferences(source, extension) {
-  const references = [];
-  const patterns = extension === ".html"
-    ? [
-        /\b(?:href|src|poster|action|formaction)=["']([^"'\s]+)["']/gi
-      ]
-    : [
-        /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]+))\s*\)/gi,
-        /@import\s+(?:"([^"]+)"|'([^']+)')/gi
-      ];
+function addSrcsetReferences(value, references) {
+  const pattern = /(?:^|,)\s*(data:[^\s]+|[^,\s]+)(?:\s+[^,]*)?/gi;
 
-  for (const pattern of patterns) {
-    for (const match of source.matchAll(pattern)) {
-      references.push(
-        (match[1] || match[2] || match[3] || "").trim()
-      );
+  for (const match of value.matchAll(pattern)) {
+    const candidate = match[1]?.trim();
+
+    if (candidate) {
+      references.push(candidate);
+    }
+  }
+}
+
+function extractHtmlReferences(source) {
+  const references = [];
+  const attributePattern = /\b(href|src|poster|action|formaction|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+
+  for (const match of source.matchAll(attributePattern)) {
+    const name = match[1].toLowerCase();
+    const value = (match[2] ?? match[3] ?? match[4] ?? "").trim();
+
+    if (name === "srcset") {
+      addSrcsetReferences(value, references);
+    } else if (HTML_URL_ATTRIBUTES.has(name) && value) {
+      references.push(value);
     }
   }
 
   return references;
+}
+
+function extractCssReferences(source) {
+  const references = [];
+  const patterns = [
+    /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]+))\s*\)/gi,
+    /@import\s+(?:"([^"]+)"|'([^']+)')/gi
+  ];
+
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      const reference = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+
+      if (reference) {
+        references.push(reference);
+      }
+    }
+  }
+
+  return references;
+}
+
+function extractReferences(source, extension) {
+  return extension === ".html"
+    ? extractHtmlReferences(source)
+    : extractCssReferences(source);
 }
 
 function toLocalPath(reference, sourceFile, root) {
