@@ -27,7 +27,7 @@ Its main objectives are:
 josjis-code/
 ├── .github/
 │   └── workflows/
-│       └── update-tree.yml
+│       ├── ci.yml\n│       └── update-tree.yml
 ├── assets/
 │   ├── README.md
 │   └── images/
