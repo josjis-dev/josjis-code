@@ -75,11 +75,13 @@ function validateAttributeName(name) {
 function validateAttributeValue(name, value) {
   const normalizedName = validateAttributeName(name);
 
-  if (
-    URL_ATTRIBUTES.has(normalizedName) &&
-    typeof value === "string" &&
-    value.trim() !== ""
-  ) {
+  if (URL_ATTRIBUTES.has(normalizedName)) {
+    if (typeof value !== "string" || value.trim() === "") {
+      throw new TypeError(
+        `The ${name} attribute must contain a non-empty URL string.`
+      );
+    }
+
     let parsedUrl;
 
     try {
