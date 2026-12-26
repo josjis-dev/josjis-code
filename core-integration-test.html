@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Read-only integration tests for josjis-code Core modules.">
+  <title>josjis Core Integration Test</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #0b1220; color: #e5edf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 15% 0%, #172b45 0, transparent 34rem), #0b1220; }
+    .shell { width: min(100% - 28px, 960px); margin: 0 auto; padding: 34px 0 60px; }
+    .topline { color: #91a5bf; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 25px 0 8px; font-size: clamp(30px, 6vw, 48px); letter-spacing: -.04em; }
+    .intro, .note { color: #9fb0c6; line-height: 1.65; }
+    .panel, .metric, .test { border: 1px solid #26364b; background: rgba(17, 28, 44, .9); border-radius: 13px; }
+    .panel { padding: 18px; margin-top: 16px; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .toolbar, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+    button { border: 0; border-radius: 9px; padding: 11px 16px; background: #8dc2ff; color: #081525; font: inherit; font-weight: 750; cursor: pointer; }
+    button.secondary { background: #263b55; color: #d8e9ff; border: 1px solid #3b5675; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    input { width: min(100%, 430px); padding: 11px 12px; border: 1px solid #3b5675; border-radius: 9px; background: #101d2e; color: #e5edf8; font: inherit; }
+    label { display: block; color: #b8c8dc; font-size: 13px; margin-bottom: 7px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+    .metric { padding: 14px; }
+    .metric span { display: block; color: #8fa2ba; font-size: 11px; }
+    .metric strong { display: block; margin-top: 6px; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .tests { display: grid; gap: 9px; }
+    .test { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px; }
+    .test strong { display: block; font-size: 13px; }
+    .test p { margin: 5px 0 0; color: #91a4bc; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .status { min-width: 72px; text-align: center; border-radius: 99px; padding: 6px 8px; font-size: 10px; font-weight: 800; }
+    .pass { color: #8be0b2; background: #123528; }
+    .fail { color: #ffaaa8; background: #482323; }
+    .warn { color: #f4d48b; background: #42351c; }
+    .skip { color: #aebed1; background: #29384b; }
+    .state, .copy-state { color: #91a4bc; font-size: 12px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #b8c8dc; font: 12px/1.6 ui-monospace, monospace; }
+    summary { color: #b6c9e0; cursor: pointer; font-size: 13px; }
+    footer { margin-top: 25px; color: #71849d; font-size: 12px; }
+    a { color: #9bcaff; }
+    @media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, 1fr); } .test { grid-template-columns: 1fr; } .status { justify-self: start; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">josjis / developer tools</div>
+    <h1>Core Integration Test</h1>
+    <p class="intro">Run read-only checks against the configured Polygon network and registered JosJis assets. The test does not connect a wallet, request signatures, approve tokens, or submit transactions.</p>
+
+    <section class="panel">
+      <h2>Optional wallet address</h2>
+      <label for="wallet-address">Public address for balance reads</label>
+      <input id="wallet-address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x... (leave empty to skip balance checks)">
+      <p class="note">Only public balances are queried. The address is not saved or sent anywhere except the configured public RPC endpoints for read-only calls.</p>
+      <div class="toolbar">
+        <button id="run-tests" type="button">Run Integration Tests</button>
+        <span class="state" id="run-state" aria-live="polite">Ready to run</span>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Test summary">
+      <div class="metric"><span>Total</span><strong id="total-count">0</strong></div>
+      <div class="metric"><span>Passed</span><strong id="pass-count">0</strong></div>
+      <div class="metric"><span>Warnings</span><strong id="warn-count">0</strong></div>
+      <div class="metric"><span>Failed</span><strong id="fail-count">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Integration results</h2>
+      <div class="tests" id="test-results" aria-live="polite">
+        <article class="test"><div><strong>Waiting for test run</strong><p>Press Run Integration Tests to begin.</p></div><span class="status skip">READY</span></article>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="copy-output" type="button" disabled>Copy Test Output</button>
+        <span class="copy-state" id="copy-state" role="status" aria-live="polite">Run the tests to generate output.</span>
+      </div>
+      <details>
+        <summary>Diagnostic JSON</summary>
+        <pre id="diagnostic-json">No diagnostic report yet.</pre>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2>Test boundaries</h2>
+      <p class="note">The checks cover module loading, central configuration, registry consistency, live RPC chain identity, on-chain ERC-20 metadata and total supply, native POL metadata, Data Manager reads, and optional public balances.</p>
+      <p class="note">Wallet session inspection is non-interactive. It may be reported as a warning when AppKit has not been initialized by a wallet-enabled application. No transaction or approval methods are called.</p>
+    </section>
+    <footer>josjis-code · Core integration diagnostics · <a href="./core-test.html">Open Core Test</a> · <a href="./">Repository home</a></footer>
+  </main>
+
+  <script type="module">
+    const runButton = document.getElementById("run-tests");
+    const copyButton = document.getElementById("copy-output");
+    const copyState = document.getElementById("copy-state");
+    const runState = document.getElementById("run-state");
+    const resultElement = document.getElementById("test-results");
+    const jsonElement = document.getElementById("diagnostic-json");
+    let latestOutput = "";
+
+    const results = [];
+    const add = (name, status, message, details = null) => {
+      results.push({ name, status, message, ...(details ? { details } : {}) });
+      render();
+    };
+
+    function render() {
+      resultElement.replaceChildren(...results.map(item => {
+        const row = document.createElement("article");
+        row.className = "test";
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = item.name;
+        const message = document.createElement("p");
+        message.textContent = item.message;
+        content.append(title, message);
+        const badge = document.createElement("span");
+        badge.className = "status " + item.status;
+        badge.textContent = item.status.toUpperCase();
+        row.append(content, badge);
+        return row;
+      }));
+      const count = status => results.filter(item => item.status === status).length;
+      document.getElementById("total-count").textContent = String(results.length);
+      document.getElementById("pass-count").textContent = String(count("pass"));
+      document.getElementById("warn-count").textContent = String(count("warn"));
+      document.getElementById("fail-count").textContent = String(count("fail"));
+    }
+
+    async function check(name, task) {
+      try {
+        const details = await task();
+        add(name, "pass", "Read-only check completed.", details);
+        return details;
+      } catch (error) {
+        add(name, "fail", error instanceof Error ? error.message : String(error));
+        return null;
+      }
+    }
+
+    async function copyOutput() {
+      if (!latestOutput) return;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(latestOutput);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = latestOutput;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          const copied = document.execCommand("copy");
+          area.remove();
+          if (!copied) throw new Error("Clipboard access is unavailable.");
+        }
+        copyState.textContent = "Test output copied.";
+      } catch (error) {
+        copyState.textContent = error instanceof Error ? "Copy failed: " + error.message : "Copy failed.";
+      }
+    }
+
+    async function runTests() {
+      runButton.disabled = true;
+      copyButton.disabled = true;
+      results.length = 0;
+      latestOutput = "";
+      copyState.textContent = "Generating test output…";
+      runState.textContent = "Running read-only checks…";
+      render();
+      const startedAt = performance.now();
+      let config = null;
+      let registry = null;
+      let rpc = null;
+      let token = null;
+      let data = null;
+      let wallet = null;
+
+      await check("Central configuration", async () => {
+        const module = await import("./config/config-loader.js");
+        await module.configReady;
+        config = module.getConfig();
+        const version = module.getConfigVersion();
+        if (!config.network || Number(config.network.chainId) !== 137) {
+          throw new Error("Expected Polygon Mainnet configuration (chain ID 137).");
+        }
+        return { chainId: Number(config.network.chainId), network: config.network.name, configVersion: version.configVersion || null };
+      });
+
+      await check("Registry public API", async () => {
+        const module = await import("./core/public/registry.js");
+        registry = module.Registry;
+        const jjs = registry.getContract("JJS");
+        const usdt = registry.getContract("USDT0");
+        const pol = registry.getNativeToken();
+        if (!jjs.address || !usdt.address || Number(jjs.decimals) !== 18 || Number(usdt.decimals) !== 6 || pol.symbol !== "POL") {
+          throw new Error("Registered JJS, USDT0, or POL metadata does not match expected configuration.");
+        }
+        return {
+          assets: ["JJS", "USDT0", "POL"],
+          jjsAddress: jjs.address,
+          usdt0Address: usdt.address,
+          polSymbol: pol.symbol
+        };
+      });
+
+      await check("RPC live network", async () => {
+        const module = await import("./core/public/rpc.js");
+        rpc = module.RPC;
+        const provider = await rpc.getHealthyProvider();
+        const network = await provider.getNetwork();
+        const chainId = Number(network.chainId);
+        if (chainId !== Number(config.network.chainId)) {
+          throw new Error("RPC chain ID mismatch. Expected " + config.network.chainId + ", received " + chainId + ".");
+        }
+        return { chainId, networkName: network.name, activeRPC: rpc.getActiveRPC(), endpoints: rpc.getRPCList().length };
+      });
+
+      await check("Token on-chain metadata", async () => {
+        const module = await import("./core/public/token.js");
+        token = module.Token;
+        const [jjs, usdt0, pol] = await Promise.all([
+          token.getTokenDetails("JJS"),
+          token.getTokenDetails("USDT0"),
+          token.getTokenDetails("POL")
+        ]);
+        if (jjs.symbol !== "JJS" || usdt0.symbol !== "USDT0" || pol.symbol !== "POL") {
+          throw new Error("On-chain token metadata does not match registered symbols.");
+        }
+        if (Number(jjs.decimals) !== 18 || Number(usdt0.decimals) !== 6 || Number(pol.decimals) !== 18) {
+          throw new Error("Token decimal values do not match the registry.");
+        }
+        return { JJS: jjs, USDT0: usdt0, POL: pol };
+      });
+
+      await check("Token total supply reads", async () => {
+        if (!token) throw new Error("Token module was not initialized.");
+        const [jjs, usdt0] = await Promise.all([
+          token.getTotalSupply("JJS"),
+          token.getTotalSupply("USDT0")
+        ]);
+        if (jjs.raw == null || usdt0.raw == null) throw new Error("A total supply response is missing.");
+        return {
+          JJS: { formatted: jjs.formatted, symbol: jjs.symbol },
+          USDT0: { formatted: usdt0.formatted, symbol: usdt0.symbol }
+        };
+      });
+
+      await check("Data Manager token reads", async () => {
+        const module = await import("./core/public/data.js");
+        data = module.Data;
+        const [jjs, usdt0] = await Promise.all([
+          data.loadTokenDetails("JJS"),
+          data.loadTokenDetails("USDT0")
+        ]);
+        if (!jjs || !usdt0) throw new Error("Data Manager did not return token details.");
+        return { JJS: jjs, USDT0: usdt0, cacheAvailable: typeof data.getCachedData === "function" };
+      });
+
+      try {
+        const module = await import("./core/public/wallet.js");
+        wallet = module.Wallet;
+        const snapshot = wallet.getSessionSnapshot();
+        add("Wallet session inspection", "pass", "Wallet session snapshot was read without requesting a connection.", {
+          connected: Boolean(snapshot?.address || snapshot?.account?.address),
+          chainId: snapshot?.chainId ?? null,
+          inspection: "read-only"
+        });
+      } catch (error) {
+        add("Wallet session inspection", "warn", "Wallet session is not available in this standalone page. " + (error instanceof Error ? error.message : String(error)));
+      }
+
+      const address = document.getElementById("wallet-address").value.trim();
+      if (address) {
+        await check("Optional public wallet balances", async () => {
+          if (!token) throw new Error("Token module was not initialized.");
+          const balances = await token.getAllBalances(address);
+          const failedAssets = Object.entries(balances).filter(([, value]) => value && value.error);
+          if (failedAssets.length) throw new Error("Balance reads failed for: " + failedAssets.map(([name]) => name).join(", "));
+          return balances;
+        });
+      } else {
+        add("Optional public wallet balances", "warn", "Skipped because no public wallet address was provided.");
+      }
+
+      const durationMs = Math.round(performance.now() - startedAt);
+      const summary = {
+        total: results.length,
+        passed: results.filter(item => item.status === "pass").length,
+        warnings: results.filter(item => item.status === "warn").length,
+        failed: results.filter(item => item.status === "fail").length
+      };
+      const report = {
+        application: "josjis-code Core Integration Test",
+        completedAt: new Date().toISOString(),
+        durationMs,
+        network: config?.network?.name || null,
+        summary,
+        checks: results
+      };
+      latestOutput = JSON.stringify(report, null, 2);
+      jsonElement.textContent = latestOutput;
+      copyButton.disabled = false;
+      copyState.textContent = "Copy the complete integration report as JSON.";
+      runState.textContent = summary.failed === 0
+        ? "Completed · no failed checks"
+        : "Completed · " + summary.failed + " failed check(s)";
+      runButton.disabled = false;
+    }
+
+    copyButton.addEventListener("click", copyOutput);
+    runButton.addEventListener("click", () => {
+      runTests().catch(error => {
+        runState.textContent = "Test runner error";
+        add("Test runner", "fail", error instanceof Error ? error.message : String(error));
+        runButton.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
