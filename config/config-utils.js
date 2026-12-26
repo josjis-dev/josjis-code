@@ -74,6 +74,13 @@ const BLOCKED_PROPERTY_NAMES = new Set([
  * @returns {string}
  */
 function keccak256(input) {
+    if (
+        typeof input !== "string" ||
+        !/^[\\x00-\\x7F]*$/.test(input)
+    ) {
+        throw new TypeError("Keccak-256 input must be an ASCII string.");
+    }
+
     const MASK = (1n << 64n) - 1n;
     const ROTATION = [
         0, 1, 62, 28, 27,
@@ -180,21 +187,39 @@ function keccak256(input) {
  * @returns {boolean}
  */
 function hasValidAddressChecksum(address) {
+    if (
+        typeof address !== "string" ||
+        !/^0x[a-fA-F0-9]{40}$/.test(address)
+    ) {
+        return false;
+    }
+
     const body = address.slice(2);
 
-    if (body === body.toLowerCase() || body === body.toUpperCase()) {
+    if (
+        body === body.toLowerCase() ||
+        body === body.toUpperCase()
+    ) {
         return true;
     }
 
-    const lowercase = body.toLowerCase();
-    const hash = keccak256(lowercase);
+    const hash = keccak256(body.toLowerCase());
+
+    if (!/^[a-f0-9]{64}$/.test(hash)) {
+        return false;
+    }
 
     for (let index = 0; index < body.length; index++) {
-        const shouldBeUppercase = parseInt(hash[index], 16) >= 8;
-        const isUppercase = body[index] >= "A" && body[index] <= "F";
+        const character = body[index];
 
-        if (/[a-fA-F]/.test(body[index]) &&
-            shouldBeUppercase !== isUppercase) {
+        if (!/[a-fA-F]/.test(character)) {
+            continue;
+        }
+
+        const shouldBeUppercase = Number.parseInt(hash[index], 16) >= 8;
+        const isUppercase = character >= "A" && character <= "F";
+
+        if (shouldBeUppercase !== isUppercase) {
             return false;
         }
     }
