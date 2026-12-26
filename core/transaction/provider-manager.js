@@ -182,20 +182,46 @@ function attachProviderListeners(provider) {
         return;
     }
 
-    provider.on(
-        "accountsChanged",
-        handleAccountsChanged
-    );
+    const attachedEvents = [];
 
-    provider.on(
-        "chainChanged",
-        handleChainChanged
-    );
+    try {
+        attachedEvents.push("accountsChanged");
+        provider.on(
+            "accountsChanged",
+            handleAccountsChanged
+        );
 
-    provider.on(
-        "disconnect",
-        handleProviderDisconnect
-    );
+        attachedEvents.push("chainChanged");
+        provider.on(
+            "chainChanged",
+            handleChainChanged
+        );
+
+        attachedEvents.push("disconnect");
+        provider.on(
+            "disconnect",
+            handleProviderDisconnect
+        );
+    } catch (error) {
+        for (const event of attachedEvents.reverse()) {
+            const listener = {
+                accountsChanged: handleAccountsChanged,
+                chainChanged: handleChainChanged,
+                disconnect: handleProviderDisconnect
+            }[event];
+
+            removeProviderListener(
+                provider,
+                event,
+                listener
+            );
+        }
+
+        throw new Error(
+            "Unable to register wallet provider session listeners.",
+            { cause: error }
+        );
+    }
 }
 
 function detachProviderListeners(provider) {
@@ -332,7 +358,14 @@ export function setWalletProvider(provider) {
     rawWalletProvider = provider;
     walletProvider = adapter;
 
-    attachProviderListeners(provider);
+    try {
+        attachProviderListeners(provider);
+    } catch (error) {
+        rawWalletProvider = null;
+        walletProvider = null;
+        invalidateProviderSession();
+        throw error;
+    }
 
     return true;
 }

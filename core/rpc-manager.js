@@ -279,7 +279,8 @@ const healthStates = providers.map(() => ({
     cooldownUntil: 0,
     lastError: null,
     lastErrorMessage: null,
-    lastErrorCode: null
+    lastErrorCode: null,
+    lastSuccessAt: null
 }));
 
 const healthCheckPromises = providers.map(() => null);
@@ -630,6 +631,7 @@ function markProviderHealthy(index, operationId) {
     state.lastError = null;
     state.lastErrorMessage = null;
     state.lastErrorCode = null;
+    state.lastSuccessAt = state.checkedAt;
 
     return true;
 }
@@ -690,7 +692,8 @@ export function getRPCList() {
             failures: health.failures,
             cooldownUntil: health.cooldownUntil,
             lastError: health.lastErrorMessage,
-            lastErrorCode: health.lastErrorCode
+            lastErrorCode: health.lastErrorCode,
+            lastSuccessAt: health.lastSuccessAt
         };
     });
 }
@@ -1094,7 +1097,8 @@ export function getRPCHealth() {
         failures: endpoint.failures,
         cooldownUntil: endpoint.cooldownUntil,
         lastError: endpoint.lastError,
-        lastErrorCode: endpoint.lastErrorCode
+        lastErrorCode: endpoint.lastErrorCode,
+        lastSuccessAt: endpoint.lastSuccessAt
     }));
 }
 

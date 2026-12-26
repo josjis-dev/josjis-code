@@ -82,12 +82,16 @@ import {
 } from "./token-manager.js";
 
 // ============================================================
-// 3. IMPORT WALLET MANAGER
+// 3. LAZY WALLET ACCESS
 // ============================================================
 
-import {
-    getWalletInfo
-} from "./wallet-manager.js";
+async function getWalletInfoSnapshot() {
+    const { getWalletInfo } = await import(
+        "./wallet-manager.js"
+    );
+
+    return getWalletInfo();
+}
 
 // ============================================================
 // 4. IMPORT CONTRACT REGISTRY
@@ -377,7 +381,7 @@ export async function loadWalletData(
         loading = false;
 
         const wallet = {
-            ...getWalletInfo(),
+            ...await getWalletInfoSnapshot(),
             address: address.trim()
         };
 
@@ -427,7 +431,7 @@ export async function loadWalletData(
             const balances = validateBalances(result);
 
             const wallet = {
-                ...getWalletInfo(),
+                ...await getWalletInfoSnapshot(),
                 address: address.trim()
             };
 
