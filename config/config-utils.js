@@ -76,7 +76,7 @@ const BLOCKED_PROPERTY_NAMES = new Set([
 function keccak256(input) {
     if (
         typeof input !== "string" ||
-        !/^[\\x00-\\x7F]*$/.test(input)
+        !/^[\x00-\x7F]*$/.test(input)
     ) {
         throw new TypeError("Keccak-256 input must be an ASCII string.");
     }
