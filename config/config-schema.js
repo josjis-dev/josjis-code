@@ -232,7 +232,7 @@ export const CONFIG_SCHEMA = deepFreeze({
                 retryAttempts: {
                     type: "integer",
                     minimum: 0,
-                    maximum: 10
+                    maximum: 5
                 },
 
                 retryDelay: {
@@ -241,23 +241,11 @@ export const CONFIG_SCHEMA = deepFreeze({
                     maximum: 300000
                 },
 
-                healthCheckInterval: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 3600000
-                },
+                healthCheckInterval: positiveIntegerSchema({ maximum: 3600000 }),
 
-                failureThreshold: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 100
-                },
+                failureThreshold: positiveIntegerSchema({ maximum: 100 }),
 
-                cooldownPeriod: {
-                    type: "integer",
-                    minimum: 0,
-                    maximum: 3600000
-                },
+                cooldownPeriod: positiveIntegerSchema({ maximum: 3600000 }),
 
                 endpoints: {
                     type: "array",

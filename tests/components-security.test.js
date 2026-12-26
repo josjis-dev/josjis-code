@@ -135,3 +135,41 @@ test("createLink rejects unsafe URL schemes and accepts HTTPS", () => {
     globalThis.document = originalDocument;
   }
 });
+
+
+test("createElement rejects non-string URL attribute values", () => {
+  globalThis.document = {
+    baseURI: "https://josjis.dev/",
+    createElement: (tagName) => new MockElement(tagName),
+    createTextNode: (value) => ({ nodeType: 3, textContent: value })
+  };
+
+  try {
+    assert.throws(
+      () => createElement("a", {
+        attributes: {
+          href: {
+            toString: () => "javascript:alert(1)"
+          }
+        }
+      }),
+      /non-empty URL string/i
+    );
+
+    assert.throws(
+      () => createElement("img", {
+        attributes: { src: 123 }
+      }),
+      /non-empty URL string/i
+    );
+
+    assert.throws(
+      () => createElement("a", {
+        attributes: { href: " " }
+      }),
+      /non-empty URL string/i
+    );
+  } finally {
+    globalThis.document = originalDocument;
+  }
+});

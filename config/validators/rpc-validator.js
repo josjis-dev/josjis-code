@@ -27,7 +27,7 @@ import {
 } from "../config-utils.js";
 
 const RPC_LIMITS = Object.freeze({
-    retryAttempts: 10,
+    retryAttempts: 5,
     timeout: 120000,
     retryDelay: 300000,
     healthCheckInterval: 3600000,
@@ -36,9 +36,12 @@ const RPC_LIMITS = Object.freeze({
     endpoints: 10
 });
 
-const OPTIONAL_SETTINGS = Object.freeze([
+const NON_NEGATIVE_SETTINGS = Object.freeze([
     "retryAttempts",
-    "retryDelay",
+    "retryDelay"
+]);
+
+const POSITIVE_SETTINGS = Object.freeze([
     "healthCheckInterval",
     "failureThreshold",
     "cooldownPeriod"
@@ -119,7 +122,7 @@ export function validateRPC(config) {
         throw new Error("No enabled RPC endpoint is available.");
     }
 
-    for (const key of OPTIONAL_SETTINGS) {
+    for (const key of NON_NEGATIVE_SETTINGS) {
         const value = rpc[key];
 
         if (value === undefined) {
@@ -127,6 +130,24 @@ export function validateRPC(config) {
         }
 
         if (!isNonNegativeInteger(value)) {
+            throw new Error(`Invalid RPC setting: ${key}.`);
+        }
+
+        if (value > RPC_LIMITS[key]) {
+            throw new Error(
+                `RPC setting exceeds the allowed limit: ${key}.`
+            );
+        }
+    }
+
+    for (const key of POSITIVE_SETTINGS) {
+        const value = rpc[key];
+
+        if (value === undefined) {
+            continue;
+        }
+
+        if (!isPositiveInteger(value)) {
             throw new Error(`Invalid RPC setting: ${key}.`);
         }
 
