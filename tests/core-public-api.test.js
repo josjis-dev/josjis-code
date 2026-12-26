@@ -20,9 +20,8 @@ test("all documented Core public entry points export the expected namespace", as
       "utf8"
     );
 
-    assert.match(
-      source,
-      new RegExp(`export\\s+\\*\\s+as\\s+${namespace}\\s+from\\s+["']\\.\\.${target.replaceAll("/", "\\/")}["']`),
+    assert.ok(
+      source.includes(`export * as ${namespace} from "${target}";`),
       `${file}.js must export the ${namespace} namespace from ${target}`
     );
   }
