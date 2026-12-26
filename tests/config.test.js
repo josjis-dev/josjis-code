@@ -47,3 +47,27 @@ test("checkConfig reports invalid input without throwing", () => {
   assert.equal(typeof result.error, "string");
   assert.ok(result.error.length > 0);
 });
+
+test("application URLs include documentation and wealth platforms", () => {
+  assert.equal(config.app.docsUrl, "https://docs.josjis.dev/");
+  assert.equal(config.app.wealthUrl, "https://wealth.josjis.dev/");
+  assert.equal(validateConfig(config, version), true);
+});
+
+test("configuration validation rejects missing ecosystem URLs", () => {
+  const invalidConfig = structuredClone(config);
+  delete invalidConfig.app.wealthUrl;
+
+  assert.throws(
+    () => validateConfig(invalidConfig, version)
+  );
+});
+
+test("configuration validation rejects insecure ecosystem URLs", () => {
+  const invalidConfig = structuredClone(config);
+  invalidConfig.app.docsUrl = "http://docs.josjis.dev/";
+
+  assert.throws(
+    () => validateConfig(invalidConfig, version)
+  );
+});
