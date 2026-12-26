@@ -25,6 +25,10 @@
     button { border: 0; border-radius: 10px; padding: 12px 18px; background: #8dc2ff; color: #081525; font: inherit; font-weight: 750; cursor: pointer; }
     button:disabled { opacity: .55; cursor: wait; }
     .timestamp { color: #8295ad; font-size: 12px; }
+    .output-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 10px; }
+    .secondary-button { padding: 9px 13px; background: #263b55; color: #d8e9ff; border: 1px solid #3b5675; font-size: 12px; }
+    .secondary-button:disabled { opacity: .45; cursor: not-allowed; }
+    .copy-state { color: #8fa2ba; font-size: 12px; }
     .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
     .metric, .panel, .test { border: 1px solid #26364b; background: rgba(17, 28, 44, .88); border-radius: 14px; }
     .metric { padding: 17px; }
@@ -86,6 +90,10 @@
       <div class="tests" id="test-results" aria-live="polite">
         <div class="test"><div><strong>Waiting for test run</strong><p>Press Run Core Tests to begin.</p></div><span class="status skip">READY</span></div>
       </div>
+      <div class="output-actions">
+        <button class="secondary-button" id="copy-output" type="button" disabled>Copy Test Output</button>
+        <span class="copy-state" id="copy-state" role="status" aria-live="polite">Run the tests to generate output.</span>
+      </div>
       <details>
         <summary>Diagnostic JSON</summary>
         <pre id="diagnostic-json">No diagnostic report yet.</pre>
@@ -108,6 +116,9 @@
     const resultsElement = document.getElementById("test-results");
     const runState = document.getElementById("run-state");
     const jsonElement = document.getElementById("diagnostic-json");
+    const copyButton = document.getElementById("copy-output");
+    const copyState = document.getElementById("copy-state");
+    let latestOutput = "";
 
     const checks = [
       {
@@ -183,11 +194,43 @@
       return { passed, failed };
     }
 
+    async function copyTestOutput() {
+      if (!latestOutput) return;
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(latestOutput);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = latestOutput;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+
+          if (!copied) throw new Error("Clipboard access is unavailable in this browser.");
+        }
+
+        copyState.textContent = "Test output copied.";
+      } catch (error) {
+        copyState.textContent = error instanceof Error
+          ? "Copy failed: " + error.message
+          : "Copy failed. Select and copy the JSON manually.";
+      }
+    }
+
     async function runCoreTests() {
       button.disabled = true;
+      copyButton.disabled = true;
+      copyState.textContent = "Generating test output…";
+      latestOutput = "";
       runState.textContent = "Running checks…";
       const startedAt = performance.now();
       const results = [];
+      let runtimeDiagnostics = null;
 
       for (const check of checks) {
         try {
@@ -249,7 +292,7 @@
           status: failures.length ? "fail" : "pass",
           message: report.summary.pass + " passed, " + report.summary.warning + " warnings, " + report.summary.fail + " failed."
         });
-        jsonElement.textContent = JSON.stringify({
+        runtimeDiagnostics = {
           application: report.application,
           diagnosticVersion: report.diagnosticVersion,
           startedAt: report.startedAt,
@@ -257,7 +300,7 @@
           durationMs: report.durationMs,
           summary: report.summary,
           results: report.results
-        }, null, 2);
+        };
       } catch (error) {
         results.push({
           name: "Browser runtime diagnostics",
@@ -268,12 +311,31 @@
 
       const summary = renderResults(results);
       const duration = Math.round(performance.now() - startedAt);
+      const output = {
+        application: "josjis-code Core Test",
+        completedAt: new Date().toISOString(),
+        durationMs: duration,
+        summary: {
+          total: results.length,
+          passed: summary.passed,
+          failed: summary.failed
+        },
+        checks: results,
+        runtimeDiagnostics
+      };
+
+      latestOutput = JSON.stringify(output, null, 2);
+      jsonElement.textContent = latestOutput;
       document.getElementById("duration").textContent = duration + " ms";
       runState.textContent = summary.failed === 0
         ? "Completed · all executed checks passed"
         : "Completed · " + summary.failed + " check(s) failed";
+      copyButton.disabled = false;
+      copyState.textContent = "Copy the complete test report as JSON.";
       button.disabled = false;
     }
+
+    copyButton.addEventListener("click", copyTestOutput);
 
     button.addEventListener("click", () => {
       runCoreTests().catch(error => {
