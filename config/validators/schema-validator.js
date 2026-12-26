@@ -296,7 +296,8 @@ function validateSchemaDefinition(
 
             validateSchemaDefinition(
                 definition,
-                `${path}.$defs.${key}`
+                `${path}.$defs.${key}`,
+                ancestors
             );
         }
     }
@@ -335,7 +336,8 @@ function validateSchemaDefinition(
         schema.anyOf.forEach((item, index) => {
             validateSchemaDefinition(
                 item,
-                `${path}.anyOf[${index}]`
+                `${path}.anyOf[${index}]`,
+                ancestors
             );
         });
     }
@@ -343,7 +345,8 @@ function validateSchemaDefinition(
     if (schema.items !== undefined) {
         validateSchemaDefinition(
             schema.items,
-            `${path}.items`
+            `${path}.items`,
+            ancestors
         );
     }
 
@@ -368,7 +371,8 @@ function validateSchemaDefinition(
 
             validateSchemaDefinition(
                 value,
-                `${path}.properties.${key}`
+                `${path}.properties.${key}`,
+                ancestors
             );
         }
     }
