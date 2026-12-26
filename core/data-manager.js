@@ -82,7 +82,7 @@ import {
 } from "./token-manager.js";
 
 // ============================================================
-// 3. IMPORT WALLET MANAGER
+// 3. LAZY WALLET ACCESS
 // ============================================================
 
 async function getWalletInfoSnapshot() {
