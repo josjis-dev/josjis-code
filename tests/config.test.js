@@ -102,3 +102,49 @@ test("RPC validation accepts zero retry delay and the runtime retry limit", () =
 
   assert.equal(validateConfig(validConfig, version), true);
 });
+
+
+test("configuration schema uses the code subdomain identity", async () => {
+  const schemaSource = await readFile(
+    new URL("../config/config-schema.js", import.meta.url),
+    "utf8"
+  );
+
+  assert.match(
+    schemaSource,
+    /\$id: "https:\/\/code\.josjis\.dev\/config\/config-schema\.js"/
+  );
+});
+
+test("configuration requires the current compatible loader version", () => {
+  assert.equal(version.minimumLoaderVersion, "1.1.0");
+  assert.equal(validateConfig(config, version, { loaderVersion: "1.1.0" }), true);
+
+  assert.throws(
+    () => validateConfig(config, version, { loaderVersion: "1.0.0" }),
+    /newer configuration loader/i
+  );
+});
+
+test("network validation rejects a changed chain or untrusted explorer", () => {
+  const invalidChain = structuredClone(config);
+  invalidChain.network.chainId = 1;
+  invalidChain.network.chainHex = "0x1";
+  invalidChain.app.defaultChainId = 1;
+
+  assert.throws(
+    () => validateConfig(invalidChain, version),
+    /unsupported blockchain network/i
+  );
+
+  const invalidExplorer = structuredClone(config);
+  invalidExplorer.network.explorer.baseUrl = "https://example.com";
+  invalidExplorer.network.explorer.addressUrl = "https://example.com/address/";
+  invalidExplorer.network.explorer.tokenUrl = "https://example.com/token/";
+  invalidExplorer.network.explorer.transactionUrl = "https://example.com/tx/";
+
+  assert.throws(
+    () => validateConfig(invalidExplorer, version),
+    /Polygonscan|explorer/i
+  );
+});

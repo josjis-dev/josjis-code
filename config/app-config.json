@@ -24,8 +24,8 @@
     ]
   },
   "schemaVersion": 1,
-  "configVersion": "1.0.4",
-  "updatedAt": "2026-12-26",
+  "configVersion": "1.0.5",
+  "updatedAt": "2026-12-27",
   "app": {
     "_comment": "General JosJis application and ecosystem URLs.",
     "name": "JosJis",

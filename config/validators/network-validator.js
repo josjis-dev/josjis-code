@@ -42,16 +42,17 @@ import {
 // ------------------------------------------------------------
 
 /**
- * Immutable trust policy for the production deployment.
+ * Immutable trust anchor for the production deployment.
  *
- * These values are intentionally pinned in code rather than loaded from
- * app-config.json. The configuration describes the selected network; this
- * allowlist prevents a modified configuration from silently redirecting
- * the application to another chain or an untrusted block explorer.
+ * app-config.json remains the source of operational network settings. This
+ * independent policy intentionally pins the supported chain identity,
+ * native currency, and explorer origin so remote configuration cannot
+ * redirect the application to an untrusted network or explorer.
  *
- * Update this policy only as part of a reviewed network migration.
+ * Update this policy only through a reviewed network migration, together
+ * with the corresponding central configuration and regression tests.
  */
-const POLYGON_NETWORK = Object.freeze({
+const POLYGON_TRUST_POLICY = Object.freeze({
     name: "Polygon Mainnet",
     chainId: 137,
     chainHex: "0x89",
@@ -125,10 +126,10 @@ export function validateNetwork(config) {
     }
 
     if (
-        network.name !== POLYGON_NETWORK.name ||
-        network.chainId !== POLYGON_NETWORK.chainId ||
-        network.chainHex.toLowerCase() !== POLYGON_NETWORK.chainHex ||
-        network.rpcNetwork !== POLYGON_NETWORK.rpcNetwork
+        network.name !== POLYGON_TRUST_POLICY.name ||
+        network.chainId !== POLYGON_TRUST_POLICY.chainId ||
+        network.chainHex.toLowerCase() !== POLYGON_TRUST_POLICY.chainHex ||
+        network.rpcNetwork !== POLYGON_TRUST_POLICY.rpcNetwork
     ) {
         throw new Error(
             "Unsupported blockchain network. Polygon Mainnet is required."
@@ -139,10 +140,10 @@ export function validateNetwork(config) {
 
     if (
         !isPlainObject(nativeCurrency) ||
-        nativeCurrency.name !== POLYGON_NETWORK.nativeCurrency.name ||
-        nativeCurrency.symbol !== POLYGON_NETWORK.nativeCurrency.symbol ||
+        nativeCurrency.name !== POLYGON_TRUST_POLICY.nativeCurrency.name ||
+        nativeCurrency.symbol !== POLYGON_TRUST_POLICY.nativeCurrency.symbol ||
         !isNonNegativeInteger(nativeCurrency.decimals) ||
-        nativeCurrency.decimals !== POLYGON_NETWORK.nativeCurrency.decimals
+        nativeCurrency.decimals !== POLYGON_TRUST_POLICY.nativeCurrency.decimals
     ) {
         throw new Error(
             "Invalid Polygon native currency configuration."
@@ -153,7 +154,7 @@ export function validateNetwork(config) {
 
     if (
         !isPlainObject(explorer) ||
-        explorer.name !== POLYGON_NETWORK.explorer.name ||
+        explorer.name !== POLYGON_TRUST_POLICY.explorer.name ||
         !isValidUrl(explorer.baseUrl) ||
         !isValidUrl(explorer.addressUrl) ||
         !isValidUrl(explorer.tokenUrl) ||
@@ -176,7 +177,7 @@ export function validateNetwork(config) {
 
     if (
         baseUrl.protocol !== "https:" ||
-        baseUrl.hostname !== POLYGON_NETWORK.explorer.hostname ||
+        baseUrl.hostname !== POLYGON_TRUST_POLICY.explorer.hostname ||
         baseUrl.port ||
         baseUrl.username ||
         baseUrl.password ||
@@ -190,7 +191,7 @@ export function validateNetwork(config) {
     }
 
     for (const [key, expectedPath] of Object.entries(
-        POLYGON_NETWORK.explorer.paths
+        POLYGON_TRUST_POLICY.explorer.paths
     )) {
         let explorerUrl;
 
@@ -205,7 +206,7 @@ export function validateNetwork(config) {
         if (
             explorerUrl.protocol !== "https:" ||
             explorerUrl.origin !== baseUrl.origin ||
-            explorerUrl.hostname !== POLYGON_NETWORK.explorer.hostname ||
+            explorerUrl.hostname !== POLYGON_TRUST_POLICY.explorer.hostname ||
             explorerUrl.port ||
             explorerUrl.username ||
             explorerUrl.password ||
