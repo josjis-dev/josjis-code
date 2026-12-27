@@ -99,7 +99,7 @@ function nullableContractAddressSchema() {
 
 export const CONFIG_SCHEMA = deepFreeze({
     $schema: "https://json-schema.org/draft/2020-12/schema",
-    $id: "https://josjis.dev/config/config-schema.json",
+    $id: "https://code.josjis.dev/config/config-schema.js",
     title: "JosJis Application Configuration",
     description: "Schema for the centralized JosJis Web3 ecosystem configuration.",
     type: "object",
