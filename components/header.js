@@ -9,6 +9,18 @@ import {
 } from "../config/config-loader.js";
 
 const NAVIGATION = Object.freeze({
+  docs: [
+    { label: "Home", destination: "docs", path: "/" },
+    { label: "Getting Started", destination: "docs", path: "/getting-started/" },
+    { label: "About", destination: "docs", path: "/about/" },
+    { label: "Token", destination: "docs", path: "/token/" },
+    { label: "Wallet", destination: "docs", path: "/wallet/" },
+    { label: "Staking", destination: "docs", path: "/staking/" },
+    { label: "Liquidity", destination: "docs", path: "/liquidity/" },
+    { label: "Security", destination: "docs", path: "/security/" },
+    { label: "Developers", destination: "docs", path: "/developers/" },
+    { label: "FAQ", destination: "docs", path: "/faq/" }
+  ],
   app: [
     { label: "Home", destination: "app", path: "/" },
     { label: "Dashboard", destination: "app", path: "/dashboard.html" },
@@ -84,6 +96,7 @@ function getMode(target, requestedMode) {
   if (hostname.startsWith("app.")) return "app";
   if (hostname.startsWith("liquidity.")) return "liquidity";
   if (hostname.startsWith("staking.")) return "staking";
+  if (hostname.startsWith("docs.")) return "docs";
 
   return "website";
 }
@@ -94,7 +107,8 @@ function getBaseURLs(config) {
     website: app.websiteUrl,
     app: app.appUrl,
     staking: app.stakingUrl,
-    liquidity: app.liquidityUrl
+    liquidity: app.liquidityUrl,
+    docs: app.docsUrl
   };
 
   for (const [key, value] of Object.entries(urls)) {
