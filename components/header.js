@@ -243,13 +243,7 @@ export function createHeader(options = {}) {
   });
 
   document.addEventListener("click", event => {
-    if (!root.contains(event.target)) {
-      root.querySelectorAll(".jj-nav-dropdown.open").forEach(dropdown => {
-        dropdown.classList.remove("open");
-        dropdown.querySelector(".jj-dropdown-toggle")
-          ?.setAttribute("aria-expanded", "false");
-      });
-    }
+    if (!root.contains(event.target)) closeMenu();
   });
 
   root.addEventListener("keydown", event => {
