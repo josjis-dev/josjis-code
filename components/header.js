@@ -38,8 +38,32 @@ const NAVIGATION = Object.freeze({
   ],
   website: [
     { label: "Home", destination: "website", path: "/" },
-    { label: "Dashboard", destination: "app", path: "/" },
-    { label: "Liquidity Center", destination: "liquidity", path: "/" }
+    { label: "How to Buy", destination: "website", path: "/buy-jjs.html" },
+    { label: "About", destination: "website", path: "/about.html" },
+    {
+      label: "Token",
+      children: [
+        { label: "Tokenomics", destination: "website", path: "/tokenomics.html" }
+      ]
+    },
+    {
+      label: "Ecosystem",
+      children: [
+        { label: "Ecosystem Overview", destination: "website", path: "/ecosystem.html" },
+        { label: "Liquidity Center", destination: "liquidity", path: "/" },
+        { label: "Community LP", destination: "website", path: "/community-lp.html" },
+        { label: "Community Builders", destination: "website", path: "/community-builders.html" }
+      ]
+    },
+    { label: "Dashboard", destination: "app", path: "/dashboard.html" },
+    { label: "TxCard", destination: "website", path: "/txcard.html" },
+    {
+      label: "Community",
+      children: [
+        { label: "Donate", destination: "website", path: "/crypto-donations.html" },
+        { label: "Contact", destination: "website", path: "/contact.html" }
+      ]
+    }
   ]
 });
 
