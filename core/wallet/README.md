@@ -136,7 +136,7 @@ The intended rollout is:
 
 The bridge client exposes `request(method, params)` over the already origin-checked `MessageChannel`. Requests use the versioned broker envelope, unique request IDs, a bounded pending-request queue, and a timeout. The host validates each envelope and applies a per-client request limit.
 
-The first host operation implemented by this transport increment is `getSession`. It lazily loads the central wallet manager and returns only the sanitized account/network snapshot. Other protocol methods return `NOT_IMPLEMENTED` until their host-side wallet UX and transaction authorization flows are implemented. This is intentional: a hidden iframe cannot safely present the AppKit connection UI, and transaction requests must not be forwarded until the host can visibly obtain user approval.
+The host operations currently implemented are `getSession`, `connect`, and `disconnect`. The `connect` operation temporarily presents the central host iframe and opens the AppKit connection view. The `disconnect` operation invokes the central wallet manager. Network switching and transaction execution remain unavailable until their user-approval and validation flows are implemented.
 
 Example:
 
@@ -148,3 +148,25 @@ const session = await bridge.request("getSession");
 ```
 
 This transport does not yet provide connect, disconnect, chain switching, or transaction execution. It is a request/response foundation, not a completed single-wallet rollout.
+
+
+## Central Host UI and Initial Broker Operations
+
+The bridge client can temporarily present the central host iframe as a full-viewport layer when a broker `connect` request is made. The host opens the central Reown AppKit connection view inside that visible iframe and hides the layer after the request completes. Applications should initiate `bridge.request("connect")` directly from a user-activated Connect control.
+
+The broker also supports `disconnect` and `getSession`. The host returns only a sanitized session snapshot. It does not expose its AppKit instance, provider, signer, or credentials. Network switching and transaction execution remain unavailable until their user-approval and validation flows are implemented.
+
+Example:
+
+```js
+connectButton.addEventListener("click", async () => {
+    try {
+        const session = await bridge.request("connect");
+        renderWalletSession(session);
+    } catch (error) {
+        showWalletError(error.message);
+    }
+});
+```
+
+The host UI is displayed only while handling the central connection request. Browser popup/deep-link behavior and wallet-provider compatibility still require real-device testing; a successful bridge handshake alone does not prove a wallet connection succeeded.
