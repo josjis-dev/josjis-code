@@ -63,6 +63,10 @@ export function isValidWalletSessionSnapshot(snapshot) {
         return false;
     }
 
+    if (correctNetwork && chainId === null) {
+        return false;
+    }
+
     if (ready !== (connected && correctNetwork)) {
         return false;
     }
