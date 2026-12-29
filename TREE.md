@@ -94,6 +94,7 @@ Automatically generated from the repository contents.
 |   |   |-- wallet-bridge-host.js
 |   |   |-- wallet-bridge-protocol.js
 |   |   |-- wallet-broker-handler.js
+|   |   |-- wallet-broker-operations.js
 |   |   |-- wallet-broker-protocol.js
 |   |   `-- wallet-connect-lifecycle.js
 |   |-- appkit-manager.js
