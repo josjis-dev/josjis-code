@@ -147,7 +147,7 @@ await bridge.ready;
 const session = await bridge.request("getSession");
 ```
 
-This transport does not yet provide connect, disconnect, chain switching, or transaction execution. It is a request/response foundation, not a completed single-wallet rollout.
+This transport does not yet provide chain switching or transaction execution. It is a request/response foundation, not a completed single-wallet rollout.
 
 
 ## Central Host UI and Initial Broker Operations
