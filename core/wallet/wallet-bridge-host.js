@@ -74,8 +74,13 @@ async function getWalletModule() {
     return walletModulePromise;
 }
 
+async function getWalletOperations() {
+    return import("./wallet-broker-operations.js");
+}
+
 const handleBrokerRequest = createWalletBrokerRequestHandler({
     getWalletModule,
+    getWalletOperations,
     sendResponse: sendBrokerResponse,
     showUi(client) {
         post(client.port, {
