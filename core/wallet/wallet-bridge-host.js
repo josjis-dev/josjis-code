@@ -79,6 +79,10 @@ function handleClientMessage(client, event) {
 }
 
 function handleConnect(event) {
+    if (!channel) {
+        return;
+    }
+
     if (
         event.source !== window.parent ||
         !isAllowedWalletBridgeOrigin(event.origin) ||
