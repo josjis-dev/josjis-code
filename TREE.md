@@ -93,7 +93,8 @@ Automatically generated from the repository contents.
 |   |   |-- README.md
 |   |   |-- wallet-bridge-host.js
 |   |   |-- wallet-bridge-protocol.js
-|   |   `-- wallet-broker-protocol.js
+|   |   |-- wallet-broker-protocol.js
+|   |   `-- wallet-connect-lifecycle.js
 |   |-- appkit-manager.js
 |   |-- contract-registry.js
 |   |-- data-manager.js
@@ -131,7 +132,8 @@ Automatically generated from the repository contents.
 |   |-- wallet-bridge-protocol.test.js
 |   |-- wallet-broker-protocol.test.js
 |   |-- wallet-broker-transport.test.js
-|   `-- wallet-broker-ui.test.js
+|   |-- wallet-broker-ui.test.js
+|   `-- wallet-connect-lifecycle.test.js
 |-- tools
 |   |-- diagnostics
 |   |   `-- system-diagnostic.js
