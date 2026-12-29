@@ -135,7 +135,7 @@ function normalizeHttpURL(value) {
 
 function createPageURL(baseURL, path = "") {
   const base = baseURL.href.endsWith("/") ? baseURL.href : `${baseURL.href}/`;
-  return new URL(String(path).replace(/^\\/+/, ""), base).href;
+  return new URL(String(path).replace(/^\/+/, ""), base).href;
 }
 
 function appendLinkGroup(parent, title, links, baseURL) {
