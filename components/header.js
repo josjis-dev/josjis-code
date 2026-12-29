@@ -342,7 +342,7 @@ async function initializeAutomaticHeader() {
   try {
     await configReady;
     await loadHeaderStyles();
-    mountHeader(target, { mode: "website", replace: true });
+    mountHeader(target, { replace: true });
   } catch (error) {
     console.error("[josjis] Shared header initialization failed:", error);
   }
