@@ -89,7 +89,10 @@ Automatically generated from the repository contents.
 |   |   |-- transaction-monitor.js
 |   |   `-- validator.js
 |   |-- wallet
-|   |   `-- README.md
+|   |   |-- cross-origin-bridge.js
+|   |   |-- README.md
+|   |   |-- wallet-bridge-host.js
+|   |   `-- wallet-bridge-protocol.js
 |   |-- appkit-manager.js
 |   |-- contract-registry.js
 |   |-- data-manager.js
@@ -123,7 +126,8 @@ Automatically generated from the repository contents.
 |   |-- asset-references.test.js
 |   |-- components-security.test.js
 |   |-- config.test.js
-|   `-- core-public-api.test.js
+|   |-- core-public-api.test.js
+|   `-- wallet-bridge-protocol.test.js
 |-- tools
 |   |-- diagnostics
 |   |   `-- system-diagnostic.js
@@ -134,5 +138,6 @@ Automatically generated from the repository contents.
 |-- core-test.html
 |-- index.html
 |-- package.json
-`-- README.md
+|-- README.md
+`-- wallet-bridge.html
 ```
