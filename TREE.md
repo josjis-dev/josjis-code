@@ -130,7 +130,8 @@ Automatically generated from the repository contents.
 |   |-- core-public-api.test.js
 |   |-- wallet-bridge-protocol.test.js
 |   |-- wallet-broker-protocol.test.js
-|   `-- wallet-broker-transport.test.js
+|   |-- wallet-broker-transport.test.js
+|   `-- wallet-broker-ui.test.js
 |-- tools
 |   |-- diagnostics
 |   |   `-- system-diagnostic.js
