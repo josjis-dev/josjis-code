@@ -126,6 +126,36 @@ export function createCrossOriginWalletBridge(options = {}) {
         const data = event.data;
 
         if (
+            data.type === "JOSJIS_WALLET_BROKER_UI" &&
+            data.version === 1 &&
+            (data.action === "show" || data.action === "hide")
+        ) {
+            if (data.action === "show") {
+                iframe.hidden = false;
+                iframe.style.cssText = [
+                    "position:fixed",
+                    "inset:0",
+                    "display:block",
+                    "width:100vw",
+                    "height:100dvh",
+                    "max-width:none",
+                    "max-height:none",
+                    "border:0",
+                    "margin:0",
+                    "padding:0",
+                    "z-index:2147483647",
+                    "background:transparent",
+                    "visibility:visible"
+                ].join(";");
+            } else {
+                iframe.hidden = true;
+                iframe.removeAttribute("style");
+            }
+
+            return;
+        }
+
+        if (
             data.type === "JOSJIS_WALLET_BRIDGE_READY" &&
             data.version === WALLET_BRIDGE_PROTOCOL_VERSION &&
             data.nonce === nonce
@@ -311,6 +341,8 @@ export function createCrossOriginWalletBridge(options = {}) {
             );
         }
 
+        iframe.hidden = true;
+        iframe.removeAttribute("style");
         iframe.removeEventListener("load", handleFrameLoad);
         iframe.removeEventListener("error", handleFrameError);
         channel.port1.removeEventListener("message", handlePortMessage);
