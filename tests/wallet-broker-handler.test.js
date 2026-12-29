@@ -118,7 +118,7 @@ test("disconnect invokes the wallet manager and returns the updated snapshot", a
 test("switchChain and sendTransaction delegate to the central wallet module", async () => {\n    const harness = createHarness();\n    await harness.handler(harness.client, { ...request("switchChain"), params: { chainId: 137 } });\n    assert.equal(harness.responses[0][2], true);\n    assert.deepEqual(harness.responses[0][3], { chainId: 137, switched: true });\n\n    await harness.handler(harness.client, { ...request("sendTransaction", "b1234567-b123-4123-8123-a123456789ab"), params: { transaction: { to: "0x1234567890123456789012345678901234567890" } } });\n    assert.equal(harness.responses[1][2], true);\n    assert.equal(harness.responses[1][3].chainId, 137);\n});\n\ntest("unsupported broker operations return NOT_IMPLEMENTED", async () => {
     const harness = createHarness();
 
-    await harness.handler(harness.client, request("sendTransaction"));
+    await harness.handler(harness.client, request("unsupported"));
 
     assert.equal(harness.responses[0][2], false);
     assert.equal(harness.responses[0][3].code, "NOT_IMPLEMENTED");
