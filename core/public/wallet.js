@@ -22,3 +22,7 @@
 
 
 export * as Wallet from "../wallet-manager.js";
+
+export {
+    createCrossOriginWalletBridge
+} from "../wallet/cross-origin-bridge.js";
