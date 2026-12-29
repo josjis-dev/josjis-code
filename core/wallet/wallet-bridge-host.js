@@ -91,7 +91,7 @@ async function handleBrokerRequest(client, request) {
         return;
     }
 
-    if (request.method !== "getSession") {
+    if (!["connect", "disconnect", "getSession"].includes(request.method)) {
         sendBrokerResponse(client, request.requestId, false, {
             code: "NOT_IMPLEMENTED",
             message: "This wallet broker operation is not available yet."
@@ -99,8 +99,23 @@ async function handleBrokerRequest(client, request) {
         return;
     }
 
+    let showHostUi = request.method === "connect";
+
     try {
         const wallet = await getWalletModule();
+
+        if (showHostUi) {
+            post(client.port, {
+                type: "JOSJIS_WALLET_BROKER_UI",
+                version: WALLET_BROKER_PROTOCOL_VERSION,
+                action: "show"
+            });
+
+            await wallet.openConnectModal();
+        } else if (request.method === "disconnect") {
+            await wallet.disconnectWallet();
+        }
+
         const snapshot = wallet.getSessionSnapshot();
 
         sendBrokerResponse(client, request.requestId, true, {
@@ -112,9 +127,17 @@ async function handleBrokerRequest(client, request) {
         });
     } catch {
         sendBrokerResponse(client, request.requestId, false, {
-            code: "WALLET_UNAVAILABLE",
-            message: "The central wallet session is unavailable."
+            code: "WALLET_OPERATION_FAILED",
+            message: "The central wallet operation could not be completed."
         });
+    } finally {
+        if (showHostUi && sessions.get(client.clientId) === client) {
+            post(client.port, {
+                type: "JOSJIS_WALLET_BROKER_UI",
+                version: WALLET_BROKER_PROTOCOL_VERSION,
+                action: "hide"
+            });
+        }
     }
 }
 
