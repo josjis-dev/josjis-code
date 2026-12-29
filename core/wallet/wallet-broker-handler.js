@@ -14,6 +14,7 @@ function createSessionResult(snapshot) {
 
 export function createWalletBrokerRequestHandler({
     getWalletModule,
+    getWalletOperations,
     sendResponse,
     showUi = () => {},
     hideUi = () => {},
@@ -23,6 +24,7 @@ export function createWalletBrokerRequestHandler({
 } = {}) {
     if (
         typeof getWalletModule !== "function" ||
+        typeof getWalletOperations !== "function" ||
         typeof sendResponse !== "function" ||
         typeof showUi !== "function" ||
         typeof hideUi !== "function" ||
@@ -69,6 +71,16 @@ export function createWalletBrokerRequestHandler({
         const shouldShowUi = request.method === "connect";
 
         try {
+            if (request.method === "switchChain" || request.method === "sendTransaction") {
+                const operations = await getWalletOperations();
+                const result = request.method === "switchChain"
+                    ? await operations.switchWalletChain(request.params.chainId)
+                    : await operations.sendWalletTransaction(request.params.transaction);
+
+                sendResponse(client, request.requestId, true, result);
+                return;
+            }
+
             const wallet = await getWalletModule();
 
             if (shouldShowUi) {
@@ -76,23 +88,13 @@ export function createWalletBrokerRequestHandler({
                 await wallet.openConnectModal();
             } else if (request.method === "disconnect") {
                 await wallet.disconnectWallet();
-            } else if (request.method === "switchChain") {
-                const result = await wallet.switchChain(request.params.chainId);
-                sendResponse(client, request.requestId, true, result);
-                return;
-            } else if (request.method === "sendTransaction") {
-                const result = await wallet.sendTransaction(request.params.transaction);
-                sendResponse(client, request.requestId, true, result);
-                return;
             }
-
-            const snapshot = wallet.getSessionSnapshot();
 
             sendResponse(
                 client,
                 request.requestId,
                 true,
-                createSessionResult(snapshot)
+                createSessionResult(wallet.getSessionSnapshot())
             );
         } catch {
             sendResponse(client, request.requestId, false, {
