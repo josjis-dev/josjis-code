@@ -6,6 +6,7 @@ import {
     normalizeWalletSessionSnapshot
 } from "./wallet-bridge-protocol.js";
 import {
+    WALLET_BROKER_PROTOCOL_VERSION,
     createWalletBrokerRequest,
     isValidWalletBrokerResponse
 } from "./wallet-broker-protocol.js";
@@ -127,7 +128,7 @@ export function createCrossOriginWalletBridge(options = {}) {
 
         if (
             data.type === "JOSJIS_WALLET_BROKER_UI" &&
-            data.version === 1 &&
+            data.version === WALLET_BROKER_PROTOCOL_VERSION &&
             (data.action === "show" || data.action === "hide")
         ) {
             if (data.action === "show") {
