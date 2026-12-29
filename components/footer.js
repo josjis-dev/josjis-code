@@ -289,7 +289,7 @@ export async function renderFooter(target = "[data-josjis-footer]") {
     await configReady;
 
     const config = getConfig();
-    const styleURL = new URL("assets/css/shared-layout.css", config.app.websiteUrl).href;
+    const styleURL = new URL("../css/shared-layout.css", import.meta.url).href;
     const styleAttribute = "data-josjis-shared-layout";
     const existingStyle = document.querySelector(`link[${styleAttribute}]`);
 
