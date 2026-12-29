@@ -27,14 +27,22 @@ function createHarness(overrides = {}) {
     const wallet = {
         openConnectModal: async () => {},
         disconnectWallet: async () => {},
-        switchChain: async chainId => ({ chainId, switched: true }),
-        sendTransaction: async () => ({ hash: "0x" + "a".repeat(64), chainId: 137 }),
         getSessionSnapshot: () => connectedSnapshot,
         ...overrides.wallet
     };
 
+    const operations = {
+        switchWalletChain: async chainId => ({ chainId, switched: true }),
+        sendWalletTransaction: async () => ({
+            hash: "0x" + "a".repeat(64),
+            chainId: 137
+        }),
+        ...overrides.operations
+    };
+
     const handler = createWalletBrokerRequestHandler({
         getWalletModule: async () => wallet,
+        getWalletOperations: async () => operations,
         sendResponse: (...args) => responses.push(args),
         showUi: target => uiEvents.push(["show", target.clientId]),
         hideUi: target => uiEvents.push(["hide", target.clientId]),
@@ -42,7 +50,7 @@ function createHarness(overrides = {}) {
         ...overrides.handler
     });
 
-    return { handler, client, responses, uiEvents, wallet };
+    return { handler, client, responses, uiEvents, wallet, operations };
 }
 
 function request(method, requestId = "a1234567-b123-4123-8123-a123456789ab") {
@@ -70,14 +78,8 @@ test("connect opens central UI and returns only the sanitized wallet session", a
             ready: true
         }
     ]);
-    assert.equal(
-        Object.hasOwn(harness.responses[0][3], "provider"),
-        false
-    );
-    assert.equal(
-        Object.hasOwn(harness.responses[0][3], "state"),
-        false
-    );
+    assert.equal(Object.hasOwn(harness.responses[0][3], "provider"), false);
+    assert.equal(Object.hasOwn(harness.responses[0][3], "state"), false);
 });
 
 test("getSession reads the current session without showing central UI", async () => {
@@ -115,7 +117,79 @@ test("disconnect invokes the wallet manager and returns the updated snapshot", a
     assert.equal(harness.responses[0][3].address, null);
 });
 
-test("switchChain and sendTransaction delegate to the central wallet module", async () => {\n    const harness = createHarness();\n    await harness.handler(harness.client, { ...request("switchChain"), params: { chainId: 137 } });\n    assert.equal(harness.responses[0][2], true);\n    assert.deepEqual(harness.responses[0][3], { chainId: 137, switched: true });\n\n    await harness.handler(harness.client, { ...request("sendTransaction", "b1234567-b123-4123-8123-a123456789ab"), params: { transaction: { to: "0x1234567890123456789012345678901234567890" } } });\n    assert.equal(harness.responses[1][2], true);\n    assert.equal(harness.responses[1][3].chainId, 137);\n});\n\ntest("unsupported broker operations return NOT_IMPLEMENTED", async () => {
+test("switchChain delegates to the central wallet operations module", async () => {
+    const harness = createHarness();
+    const chainIds = [];
+
+    harness.operations.switchWalletChain = async chainId => {
+        chainIds.push(chainId);
+        return { chainId, switched: true };
+    };
+
+    await harness.handler(harness.client, {
+        ...request("switchChain"),
+        params: { chainId: 137 }
+    });
+
+    assert.deepEqual(chainIds, [137]);
+    assert.equal(harness.responses[0][2], true);
+    assert.deepEqual(harness.responses[0][3], {
+        chainId: 137,
+        switched: true
+    });
+    assert.deepEqual(harness.uiEvents, []);
+});
+
+test("sendTransaction delegates only the transaction payload to central wallet operations", async () => {
+    const harness = createHarness();
+    const transaction = {
+        to: "0x1234567890123456789012345678901234567890",
+        data: "0x1234",
+        value: "0x0"
+    };
+    let receivedTransaction;
+
+    harness.operations.sendWalletTransaction = async value => {
+        receivedTransaction = value;
+        return {
+            hash: "0x" + "b".repeat(64),
+            chainId: 137
+        };
+    };
+
+    await harness.handler(harness.client, {
+        ...request("sendTransaction", "b1234567-b123-4123-8123-a123456789ab"),
+        params: { transaction }
+    });
+
+    assert.deepEqual(receivedTransaction, transaction);
+    assert.equal(harness.responses[0][2], true);
+    assert.equal(harness.responses[0][3].hash, "0x" + "b".repeat(64));
+    assert.deepEqual(harness.uiEvents, []);
+});
+
+test("wallet operation failures return a generic broker error", async () => {
+    const harness = createHarness({
+        operations: {
+            switchWalletChain: async () => {
+                throw new Error("sensitive provider detail");
+            }
+        }
+    });
+
+    await harness.handler(harness.client, {
+        ...request("switchChain"),
+        params: { chainId: 137 }
+    });
+
+    assert.equal(harness.responses[0][2], false);
+    assert.deepEqual(harness.responses[0][3], {
+        code: "WALLET_OPERATION_FAILED",
+        message: "The central wallet operation could not be completed."
+    });
+});
+
+test("unsupported broker operations return NOT_IMPLEMENTED", async () => {
     const harness = createHarness();
 
     await harness.handler(harness.client, request("unsupported"));
@@ -175,6 +249,7 @@ test("handler validates dependencies and rate limit configuration", () => {
     assert.throws(() => createWalletBrokerRequestHandler({}), /dependencies are invalid/);
     assert.throws(() => createWalletBrokerRequestHandler({
         getWalletModule: async () => ({}),
+        getWalletOperations: async () => ({}),
         sendResponse: () => {},
         maxRequests: 0
     }), /rate limit configuration is invalid/);
