@@ -10,11 +10,11 @@ const BRIDGE_ORIGIN = new URL("../..", import.meta.url).origin;
 const HANDSHAKE_TIMEOUT_MS = 10000;
 
 function createIdentifier() {
-    if (typeof crypto?.randomUUID !== "function") {
+    if (typeof globalThis.crypto?.randomUUID !== "function") {
         throw new Error("Secure random identifiers are unavailable.");
     }
 
-    return crypto.randomUUID();
+    return globalThis.crypto.randomUUID();
 }
 
 function validateBrowserEnvironment() {
@@ -82,7 +82,7 @@ export function createCrossOriginWalletBridge(options = {}) {
     iframe.tabIndex = -1;
     iframe.referrerPolicy = "no-referrer";
     iframe.title = "JosJis wallet session bridge";
-    iframe.src = new URL("./wallet-bridge.html", import.meta.url).href;
+    iframe.src = new URL("../../wallet-bridge.html", import.meta.url).href;
 
     function emit(snapshot, metadata) {
         for (const listener of [...listeners]) {
@@ -161,11 +161,13 @@ export function createCrossOriginWalletBridge(options = {}) {
                 [channel.port2]
             );
         } catch (error) {
+            clearTimeout(handshakeTimer);
             rejectReady(error);
         }
     }
 
     function handleFrameError() {
+        clearTimeout(handshakeTimer);
         rejectReady(new Error("Unable to load the JosJis wallet bridge."));
     }
 
