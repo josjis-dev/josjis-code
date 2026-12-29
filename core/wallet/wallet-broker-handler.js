@@ -1,6 +1,6 @@
 const DEFAULT_WINDOW_MS = 60000;
 const DEFAULT_MAX_REQUESTS = 30;
-const SUPPORTED_METHODS = new Set(["connect", "disconnect", "getSession"]);
+const SUPPORTED_METHODS = new Set(["connect", "disconnect", "getSession", "switchChain", "sendTransaction"]);
 
 function createSessionResult(snapshot) {
     return {
@@ -76,6 +76,14 @@ export function createWalletBrokerRequestHandler({
                 await wallet.openConnectModal();
             } else if (request.method === "disconnect") {
                 await wallet.disconnectWallet();
+            } else if (request.method === "switchChain") {
+                const result = await wallet.switchChain(request.params.chainId);
+                sendResponse(client, request.requestId, true, result);
+                return;
+            } else if (request.method === "sendTransaction") {
+                const result = await wallet.sendTransaction(request.params.transaction);
+                sendResponse(client, request.requestId, true, result);
+                return;
             }
 
             const snapshot = wallet.getSessionSnapshot();
