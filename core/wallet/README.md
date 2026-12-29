@@ -152,7 +152,7 @@ This transport does not yet provide chain switching or transaction execution. It
 
 ## Central Host UI and Initial Broker Operations
 
-The bridge client can temporarily present the central host iframe as a full-viewport layer when a broker `connect` request is made. The host opens the central Reown AppKit connection view inside that visible iframe and hides the layer after the request completes. Applications should initiate `bridge.request("connect")` directly from a user-activated Connect control.
+The bridge client can temporarily present the central host iframe as a full-viewport layer when a broker `connect` request is made. The host opens the central Reown AppKit connection view inside that visible iframe. The wallet manager keeps the request pending until an account is connected or the user closes the AppKit view; it does not assume that the Promise returned by `AppKit.open()` represents the full user interaction. A bounded timeout prevents a permanently pending broker request, and state/account subscriptions are cleaned up on completion. Applications should initiate `bridge.request("connect")` directly from a user-activated Connect control.
 
 The broker also supports `disconnect` and `getSession`. The host returns only a sanitized session snapshot. It does not expose its AppKit instance, provider, signer, or credentials. Network switching and transaction execution remain unavailable until their user-approval and validation flows are implemented.
 

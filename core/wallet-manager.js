@@ -34,6 +34,10 @@ import {
     NETWORK
 } from "./contract-registry.js";
 
+import {
+    waitForWalletConnectCompletion
+} from "./wallet/wallet-connect-lifecycle.js";
+
 // ============================================================
 // NETWORK VALIDATION
 // ============================================================
@@ -479,8 +483,12 @@ export function getSessionSnapshot() {
 // ============================================================
 
 export function openConnectModal() {
-    return getAppKit().open({
-        view: "Connect"
+    return waitForWalletConnectCompletion({
+        openConnectModal: () => getAppKit().open({ view: "Connect" }),
+        getState: () => getAppKit().getState(),
+        getAddress,
+        subscribeState,
+        subscribeAccount
     });
 }
 
