@@ -108,3 +108,25 @@ Before enabling the bridge in every application, verify:
 8. Applications continue to work safely if the bridge or another application tab is unavailable.
 
 This PR adds the transport foundation only. Application integration and real-browser compatibility testing remain separate rollout steps.
+
+## Central Wallet Broker Protocol
+
+The broker protocol foundation is defined in `wallet-broker-protocol.js` and exported for internal host/client implementation work. It defines a versioned request/response envelope and a deliberately small method allowlist:
+
+- `connect`: ask the central wallet host to open its wallet connection flow.
+- `disconnect`: request disconnection from the central wallet session.
+- `getSession`: retrieve the current sanitized session snapshot.
+- `switchChain`: request a network change through the central wallet.
+- `sendTransaction`: request a wallet-approved transaction through the central wallet.
+
+The protocol validator rejects arbitrary JSON-RPC methods and limits transaction fields to an explicit schema. Transaction requests must be treated as untrusted input, checked against the active account and configured chain by the broker host, and presented for approval by the wallet. A client must never receive the host's provider, signer, or private credentials.
+
+**Important implementation status:** this PR adds the protocol contract and validation tests only. It does not yet create a running broker, connect AppKit inside the central host, or migrate any application away from its local wallet connection. Do not describe the system as a single active wallet connection until the host-side request handler, client transport, application adapters, and real-browser tests are implemented and verified.
+
+The intended rollout is:
+
+1. Implement the central host request handler and wallet-owned AppKit lifecycle.
+2. Add a client API over the existing origin-checked `MessageChannel` transport, including request correlation, timeouts, teardown, and origin-bound authorization.
+3. Migrate app, staking, and liquidity to broker APIs and remove duplicate local AppKit connection flows.
+4. Verify connect once, cross-subdomain session continuity, account/network changes, disconnect, wallet rejection, and transaction approval in supported browsers and wallet types.
+
