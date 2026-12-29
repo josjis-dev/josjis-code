@@ -20,7 +20,8 @@ Automatically generated from the repository contents.
 |   |-- components.js
 |   |-- footer.js
 |   |-- header.js
-|   `-- README.md
+|   |-- README.md
+|   `-- website-shell.js
 |-- config
 |   |-- validators
 |   |   |-- app-validator.js
