@@ -5,9 +5,15 @@ import {
     isValidWalletBridgeEvent,
     normalizeWalletSessionSnapshot
 } from "./wallet-bridge-protocol.js";
+import {
+    createWalletBrokerRequest,
+    isValidWalletBrokerResponse
+} from "./wallet-broker-protocol.js";
 
 const BRIDGE_ORIGIN = new URL("../..", import.meta.url).origin;
 const HANDSHAKE_TIMEOUT_MS = 10000;
+const BROKER_REQUEST_TIMEOUT_MS = 15000;
+const BROKER_MAX_PENDING_REQUESTS = 20;
 
 function createIdentifier() {
     if (typeof globalThis.crypto?.randomUUID !== "function") {
@@ -67,6 +73,7 @@ export function createCrossOriginWalletBridge(options = {}) {
 
     const seenRevisions = new Map();
     const listeners = new Set();
+    const pendingRequests = new Map();
 
     if (onSession) {
         listeners.add(onSession);
@@ -94,6 +101,23 @@ export function createCrossOriginWalletBridge(options = {}) {
         }
     }
 
+    function settleRequest(requestId, error, result) {
+        const pending = pendingRequests.get(requestId);
+
+        if (!pending) {
+            return;
+        }
+
+        pendingRequests.delete(requestId);
+        clearTimeout(pending.timer);
+
+        if (error) {
+            pending.reject(error);
+        } else {
+            pending.resolve(result);
+        }
+    }
+
     function handlePortMessage(event) {
         if (!active || !event?.data) {
             return;
@@ -113,6 +137,18 @@ export function createCrossOriginWalletBridge(options = {}) {
             if (pendingSnapshot) {
                 publishSession(pendingSnapshot);
                 pendingSnapshot = null;
+            }
+
+            return;
+        }
+
+        if (isValidWalletBrokerResponse(data)) {
+            if (data.ok) {
+                settleRequest(data.requestId, null, data.result);
+            } else {
+                const error = new Error(data.error.message);
+                error.code = data.error.code;
+                settleRequest(data.requestId, error);
             }
 
             return;
@@ -206,6 +242,46 @@ export function createCrossOriginWalletBridge(options = {}) {
         return true;
     }
 
+    function request(method, params = {}) {
+        if (!active) {
+            return Promise.reject(new Error("Wallet bridge has been destroyed."));
+        }
+
+        if (!connected) {
+            return Promise.reject(new Error("Wallet bridge is not ready."));
+        }
+
+        if (pendingRequests.size >= BROKER_MAX_PENDING_REQUESTS) {
+            return Promise.reject(new Error("Too many pending wallet broker requests."));
+        }
+
+        const requestId = createIdentifier();
+        let message;
+
+        try {
+            message = createWalletBrokerRequest(requestId, method, params);
+        } catch (error) {
+            return Promise.reject(error);
+        }
+
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                settleRequest(
+                    requestId,
+                    new Error("Wallet broker request timed out.")
+                );
+            }, BROKER_REQUEST_TIMEOUT_MS);
+
+            pendingRequests.set(requestId, { resolve, reject, timer });
+
+            try {
+                channel.port1.postMessage(message);
+            } catch (error) {
+                settleRequest(requestId, error);
+            }
+        });
+    }
+
     function subscribe(callback) {
         if (typeof callback !== "function") {
             throw new TypeError("Wallet bridge subscriber must be a function.");
@@ -227,6 +303,14 @@ export function createCrossOriginWalletBridge(options = {}) {
         active = false;
         connected = false;
         clearTimeout(handshakeTimer);
+
+        for (const [requestId] of pendingRequests) {
+            settleRequest(
+                requestId,
+                new Error("Wallet bridge has been destroyed.")
+            );
+        }
+
         iframe.removeEventListener("load", handleFrameLoad);
         iframe.removeEventListener("error", handleFrameError);
         channel.port1.removeEventListener("message", handlePortMessage);
@@ -241,6 +325,7 @@ export function createCrossOriginWalletBridge(options = {}) {
         ready,
         publishSession,
         subscribe,
+        request,
         destroy,
         get connected() {
             return connected;

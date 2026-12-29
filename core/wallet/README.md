@@ -130,3 +130,21 @@ The intended rollout is:
 3. Migrate app, staking, and liquidity to broker APIs and remove duplicate local AppKit connection flows.
 4. Verify connect once, cross-subdomain session continuity, account/network changes, disconnect, wallet rejection, and transaction approval in supported browsers and wallet types.
 
+
+
+## Broker Request Transport
+
+The bridge client exposes `request(method, params)` over the already origin-checked `MessageChannel`. Requests use the versioned broker envelope, unique request IDs, a bounded pending-request queue, and a timeout. The host validates each envelope and applies a per-client request limit.
+
+The first host operation implemented by this transport increment is `getSession`. It lazily loads the central wallet manager and returns only the sanitized account/network snapshot. Other protocol methods return `NOT_IMPLEMENTED` until their host-side wallet UX and transaction authorization flows are implemented. This is intentional: a hidden iframe cannot safely present the AppKit connection UI, and transaction requests must not be forwarded until the host can visibly obtain user approval.
+
+Example:
+
+```js
+const bridge = createCrossOriginWalletBridge();
+await bridge.ready;
+
+const session = await bridge.request("getSession");
+```
+
+This transport does not yet provide connect, disconnect, chain switching, or transaction execution. It is a request/response foundation, not a completed single-wallet rollout.
