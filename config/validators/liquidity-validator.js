@@ -95,6 +95,7 @@ export function validateLiquidity(config) {
 
     if (
         !isValidAddress(liquidity.poolManager) ||
+        !isValidAddress(liquidity.positionManager) ||
         !isValidAddress(liquidity.reservesLens)
     ) {
         throw new Error(
@@ -102,12 +103,15 @@ export function validateLiquidity(config) {
         );
     }
 
-    if (
-        liquidity.poolManager.toLowerCase() ===
+    const liquidityContractAddresses = [
+        liquidity.poolManager.toLowerCase(),
+        liquidity.positionManager.toLowerCase(),
         liquidity.reservesLens.toLowerCase()
-    ) {
+    ];
+
+    if (new Set(liquidityContractAddresses).size !== liquidityContractAddresses.length) {
         throw new Error(
-            "Pool manager and reserves lens addresses must be different."
+            "Pool manager, position manager, and reserves lens addresses must be different."
         );
     }
 
