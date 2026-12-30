@@ -148,3 +148,32 @@ test("network validation rejects a changed chain or untrusted explorer", () => {
     /Polygonscan|explorer/i
   );
 });
+
+
+test("Polygon Uniswap v4 PositionManager deployment is centrally configured", () => {
+  assert.equal(
+    config.liquidity.positionManager,
+    "0x1ec2ebf4f37e7363fdfe3551602425af0b3ceef9"
+  );
+  assert.equal(validateConfig(config, version), true);
+});
+
+test("liquidity configuration rejects a duplicate PositionManager address", () => {
+  const invalidConfig = structuredClone(config);
+  invalidConfig.liquidity.positionManager = invalidConfig.liquidity.poolManager;
+
+  assert.throws(
+    () => validateConfig(invalidConfig, version),
+    /liquidity contract addresses|position manager/i
+  );
+});
+
+test("PositionManager ABI is registered with the v4 batched liquidity entry point", async () => {
+  const { ABIS } = await import("../core/registry/abi-registry.js");
+  assert.ok(Array.isArray(ABIS.UNISWAP_V4_POSITION_MANAGER));
+  assert.ok(
+    ABIS.UNISWAP_V4_POSITION_MANAGER.includes(
+      "function modifyLiquidities(bytes unlockData,uint256 deadline) payable"
+    )
+  );
+});
