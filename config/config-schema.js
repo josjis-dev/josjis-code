@@ -340,6 +340,7 @@ export const CONFIG_SCHEMA = deepFreeze({
             [
                 "chainId",
                 "poolManager",
+                "positionManager",
                 "reservesLens",
                 "expectedPoolId",
                 "refreshInterval",
@@ -348,6 +349,7 @@ export const CONFIG_SCHEMA = deepFreeze({
             {
                 chainId: positiveIntegerSchema(),
                 poolManager: contractAddressSchema(),
+                positionManager: contractAddressSchema(),
                 reservesLens: contractAddressSchema(),
 
                 expectedPoolId: {
