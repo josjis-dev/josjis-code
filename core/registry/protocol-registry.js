@@ -116,8 +116,19 @@ export const LIQUIDITY = LIQUIDITY_CONFIG === undefined
             throw new Error("Liquidity chain ID does not match the network configuration.");
         }
 
-        validateRequiredAddress( LIQUIDITY_CONFIG.poolManager, "liquidity.poolManager");
+        validateRequiredAddress(LIQUIDITY_CONFIG.poolManager, "liquidity.poolManager");
+        validateRequiredAddress(LIQUIDITY_CONFIG.positionManager, "liquidity.positionManager");
         validateRequiredAddress(LIQUIDITY_CONFIG.reservesLens, "liquidity.reservesLens");
+
+        const liquidityAddresses = [
+            LIQUIDITY_CONFIG.poolManager.toLowerCase(),
+            LIQUIDITY_CONFIG.positionManager.toLowerCase(),
+            LIQUIDITY_CONFIG.reservesLens.toLowerCase()
+        ];
+
+        if (new Set(liquidityAddresses).size !== liquidityAddresses.length) {
+            throw new Error("Liquidity contract addresses must be unique.");
+        }
 
         if (
             typeof LIQUIDITY_CONFIG.expectedPoolId !== "string" ||
@@ -174,6 +185,7 @@ export const LIQUIDITY = LIQUIDITY_CONFIG === undefined
         return deepFreeze({
             NETWORK_CHAIN_ID: LIQUIDITY_CONFIG.chainId,
             POOL_MANAGER: LIQUIDITY_CONFIG.poolManager,
+            POSITION_MANAGER: LIQUIDITY_CONFIG.positionManager,
             RESERVES_LENS: LIQUIDITY_CONFIG.reservesLens,
             EXPECTED_POOL_ID: LIQUIDITY_CONFIG.expectedPoolId,
             REFRESH_INTERVAL: LIQUIDITY_CONFIG.refreshInterval,
